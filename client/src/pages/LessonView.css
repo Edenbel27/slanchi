@@ -1,0 +1,46 @@
+.back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--gray-500); margin-bottom: 20px; }
+.back-link:hover { color: var(--purple-600); }
+.lesson-title { font-size: 28px; font-weight: 800; color: var(--gray-900); margin-bottom: 16px; line-height: 1.2; }
+.lesson-body { font-size: 15px; color: var(--gray-700); line-height: 1.8; margin-bottom: 32px; }
+
+.scenarios-heading { font-size: 18px; font-weight: 700; color: var(--gray-900); margin-bottom: 16px; }
+.scenario-card { padding: 24px; margin-bottom: 20px; }
+.scenario-prompt { font-size: 16px; font-weight: 600; color: var(--gray-900); margin-bottom: 16px; line-height: 1.5; }
+.scenario-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.scenario-option {
+  background: var(--gray-50, #F9FAFB);
+  border: 2px solid var(--gray-200, #E5E7EB);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-700);
+  text-align: left;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scenario-option:not(:disabled):hover { border-color: var(--purple-400); background: var(--purple-50); }
+.scenario-option.selected { border-color: var(--purple-600); background: var(--purple-50); color: var(--purple-600); }
+.scenario-option.correct { border-color: var(--success); background: #D1FAE5; color: #065F46; }
+.scenario-option.incorrect { border-color: var(--error); background: #FEE2E2; color: #991B1B; }
+.scenario-option:disabled { cursor: default; }
+
+.scenario-submit { margin-top: 4px; }
+
+.scenario-result {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  margin-top: 12px;
+}
+.result-correct { background: #D1FAE5; }
+.result-incorrect { background: var(--purple-50); border-left: 3px solid var(--purple-400); }
+.result-icon { font-size: 22px; flex-shrink: 0; }
+.result-explanation { font-size: 14px; color: var(--gray-900); font-weight: 500; line-height: 1.6; margin-bottom: 6px; }
+.result-supportive { font-size: 13px; color: var(--gray-600); font-style: italic; }
+
+.related-lessons { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--gray-100); }
+.related-lessons h3 { font-size: 16px; font-weight: 700; color: var(--gray-900); margin-bottom: 12px; }
+.related-link { margin-right: 8px; }

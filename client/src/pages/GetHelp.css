@@ -1,0 +1,177 @@
+.gh-emergency-banner {
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13.5px; color: #92400E; font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.gh-quick-nav {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.gh-quick-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px;
+  background: white;
+  border: 1.5px solid var(--purple-200);
+  border-radius: 50px;
+  font-size: 13px; font-weight: 700; color: var(--purple-900);
+  transition: all 0.2s;
+}
+.gh-quick-pill:hover { border-color: var(--purple-600); color: var(--purple-700); background: var(--purple-50); }
+
+.gh-three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.gh-section { padding: 20px; display: flex; flex-direction: column; }
+.gh-section-title { font-size: 15.5px !important; margin-bottom: 4px; }
+.gh-section-desc { font-size: 13px; color: var(--gray-500); margin-bottom: 12px; line-height: 1.45; }
+.gh-section-img { width: 100%; height: 115px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 10px; }
+
+.gh-hands-heart {
+  height: 92px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #F5F3FF, #FCE7F3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.gh-option-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 6px;
+  border: none;
+  border-top: 1px solid var(--gray-100);
+  background: none;
+  text-align: left; width: 100%;
+  transition: background 0.18s;
+  border-radius: 6px;
+}
+.gh-option-row:hover { background: var(--purple-50); }
+.gh-option-icon { font-size: 20px; flex-shrink: 0; }
+.gh-option-label { font-size: 13px; font-weight: 700; color: var(--purple-900); }
+.gh-option-desc { font-size: 11.5px; color: var(--gray-500); }
+.gh-view-more { margin-top: auto; padding-top: 12px; }
+
+.gh-emergency-section { background: linear-gradient(135deg, #FFF7ED 0%, #FFE4E6 100%); }
+.gh-emerg-call {
+  display: flex; align-items: center; gap: 12px;
+  background: white; border-radius: var(--radius-sm);
+  padding: 14px; margin: 10px 0;
+}
+.gh-emerg-call-number { font-size: 20px; font-weight: 800; color: var(--purple-900); }
+.gh-emerg-call-label { font-size: 12px; color: var(--gray-500); }
+.gh-emerg-items { display: flex; flex-direction: column; gap: 10px; }
+.gh-emerg-item {
+  display: flex; align-items: center; gap: 10px;
+  background: white; border-radius: var(--radius-sm); padding: 10px 12px;
+  color: var(--purple-600);
+}
+.gh-emerg-item-label { font-size: 11.5px; color: var(--gray-500); }
+.gh-emerg-item-number { font-size: 13.5px; font-weight: 700; color: var(--gray-900); }
+
+.gh-dir-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.gh-filter-chip {
+  padding: 6px 12px;
+  border-radius: 50px;
+  border: 1.5px solid var(--purple-200);
+  background: white;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gray-700);
+}
+.gh-filter-chip.active { background: var(--purple-600); border-color: var(--purple-600); color: white; }
+
+.gh-services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gh-service-card { padding: 18px; }
+.gh-service-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; gap: 10px; }
+.gh-service-name { font-size: 15px; font-weight: 800; color: var(--purple-900); margin-bottom: 4px; }
+.gh-service-desc { font-size: 13.5px; color: var(--gray-700); margin-bottom: 10px; line-height: 1.5; }
+.gh-service-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--gray-500); font-weight: 600; }
+
+.gh-bottom-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+.gh-faq-item { border-bottom: 1px solid var(--gray-100); }
+.gh-faq-q {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 11px 0;
+  background: none; border: none;
+  font-size: 13px; font-weight: 700; color: var(--gray-700);
+  text-align: left;
+}
+.gh-faq-chevron { transition: transform 0.2s; flex-shrink: 0; color: var(--gray-400); }
+.gh-faq-chevron.open { transform: rotate(90deg); }
+.gh-faq-a { font-size: 13px; color: var(--gray-700); line-height: 1.55; padding: 0 0 11px 24px; }
+
+.gh-resource-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 6px;
+  border: none;
+  border-bottom: 1px solid var(--gray-100);
+  background: none;
+  text-align: left; width: 100%;
+  border-radius: 6px;
+}
+.gh-resource-row:hover { background: var(--purple-50); }
+.gh-resource-icon { font-size: 20px; flex-shrink: 0; }
+.gh-resource-label { font-size: 13px; font-weight: 700; color: var(--purple-900); }
+.gh-resource-meta { font-size: 11px; color: var(--purple-600); font-weight: 600; }
+
+.gh-contact-success { text-align: center; padding: 20px 0; }
+.gh-contact-form { display: flex; flex-direction: column; flex: 1; }
+
+.gh-hope-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  background: linear-gradient(135deg, #F5F3FF 0%, #FCE7F3 100%);
+}
+.gh-hope-img { width: 110px; height: 90px; object-fit: cover; border-radius: var(--radius-md); flex-shrink: 0; }
+.gh-hope-copy h3 { font-size: 20px; color: var(--purple-900); margin-bottom: 4px; }
+.gh-hope-copy p { font-size: 13.5px; color: var(--gray-700); }
+
+.gh-chat-window {
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: 260px; overflow-y: auto;
+  padding: 12px;
+  background: var(--purple-50);
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+}
+.gh-chat-bubble {
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  line-height: 1.5;
+  max-width: 90%;
+}
+.gh-chat-bubble.assistant {
+  background: white;
+  color: var(--gray-900);
+  align-self: flex-start;
+  border: 1px solid var(--purple-200);
+}
+.gh-chat-bubble.user {
+  background: var(--purple-600);
+  color: white;
+  align-self: flex-end;
+}
+.gh-chat-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.gh-preset-chip {
+  padding: 6px 12px;
+  border-radius: 50px;
+  border: 1.5px solid var(--purple-200);
+  background: var(--purple-50);
+  color: var(--purple-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .gh-three-col, .gh-bottom-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .gh-three-col, .gh-bottom-row, .gh-services-grid { grid-template-columns: 1fr; }
+  .gh-hope-banner { flex-direction: column; text-align: center; }
+}
