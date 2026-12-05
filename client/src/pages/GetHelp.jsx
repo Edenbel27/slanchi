@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, ChevronRight, Phone, MessageSquare, AlertTriangle,
-  BookOpen, Send, X, Scale, HeartHandshake, Sparkles,
+  BookOpen, Send, X, Scale, HeartHandshake, Sparkles, MapPin, Wallet,
+  CalendarDays, Search, ShieldCheck,
 } from 'lucide-react';
 import api from '../services/api';
 import Sidebar from '../components/layout/Sidebar';
@@ -28,8 +29,11 @@ export default function GetHelp() {
   const { t, lang } = useLang();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [directoryError, setDirectoryError] = useState(false);
+  const [directoryRefresh, setDirectoryRefresh] = useState(0);
   const [filterType, setFilterType] = useState('all');
   const [freeOnly, setFreeOnly] = useState(false);
+  const [serviceSearch, setServiceSearch] = useState('');
 
   const [openFaq, setOpenFaq] = useState(null);
   const [contactForm, setContactForm] = useState({ name: '', message: '' });
@@ -52,13 +56,31 @@ export default function GetHelp() {
 
   useEffect(() => {
     setLoading(true);
+    setDirectoryError(false);
     api.get('/get-help/services', {
       params: { type: filterType, free: freeOnly ? 'true' : undefined },
     })
       .then(res => setServices(res.data.data.services || []))
-      .catch(() => {})
+      .catch(error => {
+        console.error('Unable to load support directory:', error);
+        setDirectoryError(true);
+        setServices([]);
+      })
       .finally(() => setLoading(false));
-  }, [filterType, freeOnly, lang]);
+  }, [filterType, freeOnly, lang, directoryRefresh]);
+
+  const visibleServices = services.filter(service => {
+    const query = serviceSearch.trim().toLocaleLowerCase();
+    if (!query) return true;
+    return [
+      service.name,
+      service.description,
+      service.contactMethod,
+      service.coverage,
+      service.cost,
+      t(`svcType_${service.type}`),
+    ].join(' ').toLocaleLowerCase().includes(query);
+  });
 
   function openSupportModal(mode) {
     setSupportModalMode(mode);
@@ -124,28 +146,24 @@ export default function GetHelp() {
         />
       }
     >
-      {/* Hero matching photo_19 */}
       <div className="hero-banner gh-hero">
         <div className="hero-content">
           <h1 className="hero-title">{t('ghTitle')}</h1>
           <p className="hero-subtitle">{t('ghTagline')}</p>
           <p className="hero-desc">{t('ghDesc')}</p>
           <div className="hero-actions">
-            <button type="button" className="btn-primary" onClick={() => openSupportModal('counselor')}>
-              {t('youAreEnough')}
+            <button type="button" className="btn-primary" onClick={() => scrollToSection('services')}>
+              {t('browseServices')} <ArrowRight size={16} />
             </button>
             <ReadAloudButton text={`${t('ghTitle')}. ${t('ghDesc')}`} />
           </div>
         </div>
-        <span className="hero-handwritten-tag">{t('ghTagline')}</span>
-        <img
-          src="/images/gh-hero-woman.jpg"
-          alt="Woman smiling, hugging herself warmly"
-          className="hero-banner-photo"
-        />
+        <div className="gh-professional-portraits" role="group" aria-label="Professional portraits">
+          <img src="/images/get-help-professional-1.jpg" alt="Portrait of a woman professional in a dark jacket" />
+          <img src="/images/get-help-professional-2.jpg" alt="Portrait of a smiling woman professional" />
+        </div>
       </div>
 
-      {/* Emergency notice */}
       <div className="gh-emergency-banner">
         <AlertTriangle size={20} style={{ flexShrink: 0 }} />
         <span>{t('emergencyBanner')}</span>
@@ -167,7 +185,105 @@ export default function GetHelp() {
         </button>
       </div>
 
-      {/* Talk to Someone + Find Support Services + Emergency Help (matching photo_19) */}
+      <section id="gh-sec-services" className="gh-directory" aria-labelledby="gh-directory-title">
+        <div className="gh-directory-heading">
+          <div className="gh-directory-copy">
+            <span className="gh-directory-eyebrow">{t('ghDirectoryEyebrow')}</span>
+            <h2 id="gh-directory-title">{t('ghDirectoryHeading')}</h2>
+            <p>{t('ghDirectoryIntro')}</p>
+          </div>
+          <div className="gh-directory-count">
+            <ShieldCheck size={18} />
+            <span>{t('ghDirectoryStatus')}</span>
+          </div>
+        </div>
+
+        <div className="gh-directory-tools">
+          <div className="gh-dir-filters" role="group" aria-label={t('ghFilterByType')}>
+            {[
+              { v: 'all', label: t('filterAll') },
+              { v: 'hotline', label: t('filterHotline') },
+              { v: 'shelter', label: t('filterShelter') },
+              { v: 'legal', label: t('filterLegal') },
+              { v: 'counselling', label: t('filterTherapy') },
+            ].map(f => (
+              <button
+                key={f.v}
+                type="button"
+                className={`gh-filter-chip ${filterType === f.v ? 'active' : ''}`}
+                aria-pressed={filterType === f.v}
+                onClick={() => setFilterType(f.v)}
+              >
+                {f.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={`gh-filter-chip ${freeOnly ? 'active' : ''}`}
+              aria-pressed={freeOnly}
+              onClick={() => setFreeOnly(x => !x)}
+            >
+              {t('filterFreeOnly')}
+            </button>
+          </div>
+          <label className="gh-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label={t('ghSearchLabel')}
+              value={serviceSearch}
+              onChange={event => setServiceSearch(event.target.value)}
+              placeholder={t('ghSearchPlaceholder')}
+            />
+          </label>
+        </div>
+
+        <div className="synthetic-banner">
+          {t('ghTransparencyNotice')}
+        </div>
+
+        {loading ? (
+          <div className="gh-directory-state"><div className="spinner" /></div>
+        ) : directoryError ? (
+          <div className="gh-directory-state" role="alert">
+            <p>{t('ghDirectoryError')}</p>
+            <button type="button" className="btn-secondary" onClick={() => setDirectoryRefresh(current => current + 1)}>
+              {t('ghTryAgain')}
+            </button>
+          </div>
+        ) : visibleServices.length === 0 ? (
+          <div className="gh-directory-state">
+            <p>{t('ghNoServices')}</p>
+          </div>
+        ) : (
+          <div className="gh-services-grid">
+            {visibleServices.map(svc => (
+              <div key={svc.serviceId} className="card gh-service-card">
+                <div className="gh-service-header">
+                  <div>
+                    <div className="gh-service-name">{svc.name}</div>
+                    <span className="badge badge-purple">{t(`svcType_${svc.type}`)}</span>
+                  </div>
+                  {svc.isSample ? (
+                    <span className="badge badge-sample">{t('sampleUnverified')}</span>
+                  ) : (
+                    <span className={`badge ${svc.verificationStatus === 'verified' ? 'badge-green' : 'badge-sample'}`}>{svc.verificationStatus === 'verified' ? t('verified') : t('unverifiedOnly')}</span>
+                  )}
+                </div>
+                <p className="gh-service-desc">{svc.description}</p>
+                <div className="gh-service-meta">
+                  <span><MessageSquare size={14} /> {t('ghContactLabel')}: {svc.contactMethod}</span>
+                  <span><MapPin size={14} /> {t('ghCoverageLabel')}: {svc.coverage}</span>
+                  <span><Wallet size={14} /> {t('ghCostLabel')}: {svc.cost}</span>
+                  {svc.operatingHours && <span>🕐 {svc.operatingHours}</span>}
+                  <span><CalendarDays size={14} /> {t('lastCheckedLabel')} {svc.lastChecked || t('notYetVerified')}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <div id="gh-sec-talk" className="gh-three-col">
         <div className="card gh-section">
           <div className="section-title gh-section-title"><MessageSquare size={18} /> {t('talkToSomeone')}</div>
@@ -246,93 +362,11 @@ export default function GetHelp() {
           <div className="gh-emerg-call">
             <Phone size={26} color="var(--purple-600)" />
             <div>
-              <div className="gh-emerg-call-number">{t('callEmergency')}</div>
-              <div className="gh-emerg-call-label">{t('immediateDanger')}</div>
-            </div>
-          </div>
-          <div className="gh-emerg-items">
-            <div className="gh-emerg-item">
-              <Phone size={16} />
-              <div>
-                <div className="gh-emerg-item-label">{t('localHelpline')}</div>
-                <div className="gh-emerg-item-number">+251 111 123456</div>
-              </div>
-            </div>
-            <div className="gh-emerg-item">
-              <MessageSquare size={16} />
-              <div>
-                <div className="gh-emerg-item-label">{t('emergencyChat')}</div>
-                <div className="gh-emerg-item-number">{t('support247')}</div>
-              </div>
+              <div className="gh-emerg-call-number">{t('emergencyHelp')}</div>
+              <div className="gh-emerg-call-label">{t('emergencyDesc')}</div>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Support Services Directory (SRS FR-6.1, FR-6.2, NFR-6.1) */}
-      <div id="gh-sec-services" style={{ marginBottom: 24 }}>
-        <div className="section-header">
-          <div className="section-title"><Phone size={18} /> {t('findSupport')}</div>
-          <div className="gh-dir-filters">
-            {[
-              { v: 'all', label: t('filterAll') },
-              { v: 'hotline', label: t('filterHotline') },
-              { v: 'shelter', label: t('filterShelter') },
-              { v: 'legal', label: t('filterLegal') },
-              { v: 'counselling', label: t('filterTherapy') },
-            ].map(f => (
-              <button
-                key={f.v}
-                type="button"
-                className={`gh-filter-chip ${filterType === f.v ? 'active' : ''}`}
-                onClick={() => setFilterType(f.v)}
-              >
-                {f.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`gh-filter-chip ${freeOnly ? 'active' : ''}`}
-              onClick={() => setFreeOnly(x => !x)}
-            >
-              {t('filterFreeOnly')}
-            </button>
-          </div>
-        </div>
-
-        <div className="synthetic-banner">
-          {t('ghTransparencyNotice')}
-        </div>
-
-        {loading ? (
-          <div className="spinner" />
-        ) : (
-          <div className="gh-services-grid">
-            {services.map(svc => (
-              <div key={svc.serviceId} className="card gh-service-card">
-                <div className="gh-service-header">
-                  <div>
-                    <div className="gh-service-name">{svc.name}</div>
-                    <span className="badge badge-purple">{t(`svcType_${svc.type}`)}</span>
-                  </div>
-                  {svc.isSample ? (
-                    <span className="badge badge-sample">{t('sampleUnverified')}</span>
-                  ) : (
-                    <span className={`badge ${svc.verificationStatus === 'verified' ? 'badge-green' : 'badge-sample'}`}>{svc.verificationStatus === 'verified' ? t('verified') : t('unverifiedOnly')}</span>
-                  )}
-                </div>
-                <p className="gh-service-desc">{svc.description}</p>
-                <div className="gh-service-meta">
-                  <span>📞 {svc.contactMethod}</span>
-                  <span>📍 {svc.coverage}</span>
-                  <span>💰 {svc.cost}</span>
-                  {svc.operatingHours && <span>🕐 {svc.operatingHours}</span>}
-                  <span>🗓️ {t('lastCheckedLabel')} {svc.lastChecked || t('notYetVerified')}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* FAQs + Helpful Resources + Contact Us */}
@@ -401,15 +435,6 @@ export default function GetHelp() {
               </button>
             </form>
           )}
-        </div>
-      </div>
-
-      {/* Closing Hope Banner (Pitch Script 3:03 — "And one morning, she smiles. A true smile.") */}
-      <div className="card gh-hope-banner">
-        <img src="/images/pc-mother-child.jpg" alt="Mother smiling with child" className="gh-hope-img" />
-        <div className="gh-hope-copy">
-          <h3 className="font-editorial">{t('joinUsTitle')}</h3>
-          <p>{t('joinUsDesc')}</p>
         </div>
       </div>
 
