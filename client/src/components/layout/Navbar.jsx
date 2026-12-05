@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
-  ChevronDown, LogOut, User, Menu, X, ShieldAlert,
+  ChevronDown, LogOut, User, Menu, X,
   Home as HomeIcon, BookOpen, CheckSquare, MessageSquare, Users, Shield, LifeBuoy,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -16,16 +16,18 @@ export default function Navbar() {
   const location = useLocation();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isHome = location.pathname === '/';
 
   const navItems = [
     { path: '/', label: t('home'), icon: <HomeIcon size={16} />, public: true },
     { path: '/learn', label: t('learn'), icon: <BookOpen size={16} />, public: true },
-    { path: '/relationship-check', label: t('relationshipCheck'), icon: <CheckSquare size={16} />, public: false },
-    { path: '/hervoice', label: t('hervoice'), icon: <MessageSquare size={16} />, public: false },
-    { path: '/parent-child', label: t('parentChild'), icon: <Users size={16} />, public: false },
-    { path: '/safety-toolkit', label: t('safetyToolkit'), icon: <Shield size={16} />, public: false },
-    { path: '/get-help', label: t('getHelp'), icon: <LifeBuoy size={16} />, public: false },
+    { path: '/relationship-check', label: t('relationshipCheck'), icon: <CheckSquare size={16} />, public: true },
+    { path: '/hervoice', label: t('hervoice'), icon: <MessageSquare size={16} />, public: true },
+    { path: '/parent-child', label: t('parentChild'), icon: <Users size={16} />, public: true },
+    { path: '/safety-toolkit', label: t('safetyToolkit'), icon: <Shield size={16} />, public: true },
+    { path: '/get-help', label: t('getHelp'), icon: <LifeBuoy size={16} />, public: true },
   ];
+  const desktopNavItems = isHome ? navItems.filter(item => item.path !== '/') : navItems;
 
   function handleNavClick(item) {
     setMobileMenuOpen(false);
@@ -43,12 +45,6 @@ export default function Navbar() {
     setMobileMenuOpen(false);
   }
 
-  function handleQuickExit() {
-    window.location.replace('https://www.google.com/search?q=weather+today');
-  }
-
-  const isHome = location.pathname === '/';
-
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
@@ -56,7 +52,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="navbar">
+      <nav className={`navbar ${isHome ? 'navbar-home' : ''}`}>
         <div className="navbar-inner">
           {/* Slanchi Lotus Brand Logo */}
           <Link to="/" className="navbar-logo" onClick={() => setMobileMenuOpen(false)}>
@@ -82,34 +78,21 @@ export default function Navbar() {
             <span className="logo-brand">Slanchi</span>
           </Link>
 
-          {/* Desktop Navigation Links (hidden on Home so users use the body button cards) */}
-          {!isHome && (
-            <div className="navbar-links">
-              {navItems.map(item => (
-                <button
-                  key={item.path}
-                  type="button"
-                  className={`navbar-link ${isActive(item.path) ? 'active' : ''}`}
-                  onClick={() => handleNavClick(item)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="navbar-links">
+            {desktopNavItems.map(item => (
+              <button
+                key={item.path}
+                type="button"
+                className={`navbar-link ${isActive(item.path) ? 'active' : ''}`}
+                onClick={() => handleNavClick(item)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
 
-          {/* Right side — Quick Exit, Language, Auth, Mobile Hamburger */}
+          {/* Right side — Language, Auth, Mobile Hamburger */}
           <div className="navbar-right">
-            <button
-              type="button"
-              className="quick-exit-btn"
-              onClick={handleQuickExit}
-              title={t('quickExitDesc')}
-            >
-              <ShieldAlert size={14} />
-              <span className="quick-exit-label">{t('quickExit')}</span>
-            </button>
-
             <LanguageSwitcher />
 
             {isAuthenticated ? (
@@ -138,16 +121,14 @@ export default function Navbar() {
               </Link>
             )}
 
-            {!isHome && (
-              <button
-                type="button"
-                className="mobile-menu-toggle"
-                onClick={() => setMobileMenuOpen(o => !o)}
-                aria-label="Toggle navigation menu"
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            )}
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              onClick={() => setMobileMenuOpen(o => !o)}
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
         </div>
 
@@ -195,9 +176,9 @@ export default function Navbar() {
         {[
           { path: '/', label: t('home'), icon: <HomeIcon size={18} />, public: true },
           { path: '/learn', label: t('learn'), icon: <BookOpen size={18} />, public: true },
-          { path: '/relationship-check', label: t('reflectShort'), icon: <CheckSquare size={18} />, public: false },
-          { path: '/hervoice', label: t('hervoice'), icon: <MessageSquare size={18} />, public: false },
-          { path: '/get-help', label: t('getHelp'), icon: <LifeBuoy size={18} />, public: false },
+          { path: '/relationship-check', label: t('reflectShort'), icon: <CheckSquare size={18} />, public: true },
+          { path: '/hervoice', label: t('hervoice'), icon: <MessageSquare size={18} />, public: true },
+          { path: '/get-help', label: t('getHelp'), icon: <LifeBuoy size={18} />, public: true },
         ].map(item => (
           <button
             key={item.path}

@@ -3,7 +3,7 @@ const { reflectionQuestions, reflections, pickLang } = require('../data/store');
 const authMiddleware = require('../middleware/auth');
 
 const router = express.Router();
-router.use(authMiddleware);
+router.use(authMiddleware.optionalAuth);
 
 function getLang(req) {
   return req.query.lang || req.headers['accept-language']?.split(',')[0]?.slice(0, 2) || 'en';
@@ -126,7 +126,7 @@ router.post('/submit', (req, res) => {
     completedAt: new Date().toISOString(),
     answers,
   };
-  reflections.push(record);
+  if (!req.user.isGuest) reflections.push(record);
 
   res.json({
     data: {
@@ -141,7 +141,7 @@ router.post('/submit', (req, res) => {
 });
 
 // GET /relationship-check/history
-router.get('/history', (req, res) => {
+router.get('/history', authMiddleware, (req, res) => {
   const userReflections = reflections
     .filter(r => r.userId === req.user.userId)
     .map(r => ({ reflectionId: r.reflectionId, completedAt: r.completedAt }));

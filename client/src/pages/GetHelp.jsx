@@ -318,7 +318,7 @@ export default function GetHelp() {
                   {svc.isSample ? (
                     <span className="badge badge-sample">{t('sampleUnverified')}</span>
                   ) : (
-                    <span className="badge badge-green">{t('verified')}</span>
+                    <span className={`badge ${svc.verificationStatus === 'verified' ? 'badge-green' : 'badge-sample'}`}>{svc.verificationStatus === 'verified' ? t('verified') : t('unverifiedOnly')}</span>
                   )}
                 </div>
                 <p className="gh-service-desc">{svc.description}</p>

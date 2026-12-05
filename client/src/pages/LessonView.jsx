@@ -142,9 +142,12 @@ export default function LessonView() {
           <div className="related-lessons">
             <h3>{t('continueLearning')}</h3>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {lesson.relatedLessons.map(id => (
-                <Link key={id} to={`/learn/lessons/${id}`} className="btn-secondary">
-                  {t('nextLesson')} <ArrowRight size={14} />
+              {(lesson.relatedLessonDetails?.length > 0
+                ? lesson.relatedLessonDetails
+                : lesson.relatedLessons.map(id => ({ lessonId: id, title: t('nextLesson') }))
+              ).map(rel => (
+                <Link key={rel.lessonId} to={`/learn/lessons/${rel.lessonId}`} className="btn-secondary">
+                  {rel.title} <ArrowRight size={14} />
                 </Link>
               ))}
             </div>

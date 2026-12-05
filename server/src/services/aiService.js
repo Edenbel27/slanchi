@@ -21,7 +21,7 @@ const SUPPORTIVE_PATTERNS = [
   'courage', 'love', 'safe', 'proud', 'hear you', 'here for you', 'hope',
   'አምንሻለሁ', 'ብቻሽን አይደለሽም', 'ጥፋትሽም',
   'ዋን አመና', 'waan si amana', 'waa ku aaminsanahay', 'waan ku rumaysanahay', 'keli ma tihid',
-  'si amana', 'kophaa miti', 'balleessaa kee',
+  'si amana', 'kophaa miti', 'balleessaa kee miti', 'balleessaa kee hin turre',
 ];
 
 async function callGemini(prompt) {
@@ -182,6 +182,8 @@ async function generateSupportPreview({ mode, message, lang = 'en' }) {
     const roleDesc =
       mode === 'legal'
         ? 'a compassionate legal rights educator explaining general legal options (protection orders, documentation, free legal aid clinics) in Ethiopia without giving formal legal advice'
+        : mode === 'community'
+        ? 'a warm, empathetic community peer-support companion on a GBV survivor platform. Your role is to listen without judgment, affirm feelings, remind the user they are not alone and not at fault, and gently encourage them to explore the platform\'s Learn, Safety Toolkit, or Get Professionals sections when appropriate. Never give clinical advice, never minimise experiences, and always remind users to contact emergency services if they feel in immediate danger'
         : 'a warm, trauma-informed mental health listener offering calm grounding, validation, and reminding the user they are not at fault without claiming to provide medical therapy or crisis intervention';
     const prompt = `You are ${roleDesc} on Slanchi (prototype demo). Respond briefly (2-4 sentences) in ${targetLang}. Never blame the user. Remind them gently if they are in immediate danger to reach out to trusted people or emergency services.\n\nUser message: "${message}"`;
     const reply = await callGemini(prompt);
@@ -192,6 +194,12 @@ async function generateSupportPreview({ mode, message, lang = 'en' }) {
 
   // Rich multilingual mock responses
   const mocks = {
+    community: {
+      en: "Thank you for reaching out here — this community is a safe space and you are heard. What happened to you is never your fault, and you deserve support at your own pace. When you feel ready, the Learn section has gentle guidance, and Get Professionals can connect you with real support. You are not alone. \u{1F49C}",
+      am: 'ይህን ማህበረሰብ ደህንነቱ የተጠበቀ ቦታ ነው፣ ትደመጫለሽ። የደረሰብሽ ነገር በፍጹም ጥፋትሽ አይደለም። ሲዘጋጂ፣ "ተማሪ" ክፍሉ ቀስ ብሎ ያሳየሻል፣ "ባለሙያ ፈልጊ" ደግሞ ወደ ድጋፍ ያቀርብሻል። ብቻሽን አይደለሽም።',
+      so: "Waad ku mahadsan tahay inaad halkan usoo gaadhay — bulshadan waa meel ammaan ah oo lagu maqlo. Waxa kugu dhacay weligaa khaladkaaga ma aha. Marka aad diyaar tahay, qaybta Barasho waxay leedahay tilmaamo, Xirfadlayaasha ayaa taageero diyaar kuugu haystaa. Keligaaga ma tihid. \u{1F49C}",
+      om: "Asitti dhufuu keetiif galatoomi — hawaasni kun bakka nageenya qabu dha, dhagahamta. Wanti si mudate gonkumaa balleessaa kee miti. Yoo qophaa'e, kutaan Barachuu qajeelfama laafaa qaba, Ogeessota argachuu immoo deeggarsa si quunnamsiisa. Kophaa miti. \u{1F49C}",
+    },
     counselor: {
       en: 'Thank you for sharing this here. Take a slow breath — what happened to you is never your fault, and your feelings are valid. In a full Slanchi session, a licensed counselor would listen at your pace and help you explore grounding and support options. If you feel unsafe right now, please reach out to a trusted person or local health facility.',
       am: 'ይህን ስላካፈልሽ አመሰግናለሁ። ቀስ ብለሽ ተንፍሺ — የደረሰብሽ ነገር በፍጹም ጥፋትሽ አይደለም፣ ስሜትሽም ትክክል ነው። በሙሉ የSlanchi ክፍለ-ጊዜ ውስጥ ባለሙያ አማካሪ በፍጥነትሽ ያዳምጥሻል። አሁን ደህንነት ካልተሰማሽ እባክሽ የምታምኚውን ሰው ወይም የቅርብ ጤና ጣቢያ አነጋግሪ።',
@@ -206,7 +214,7 @@ async function generateSupportPreview({ mode, message, lang = 'en' }) {
     },
   };
 
-  const bank = mode === 'legal' ? mocks.legal : mocks.counselor;
+  const bank = mode === 'community' ? mocks.community : mode === 'legal' ? mocks.legal : mocks.counselor;
   return { reply: bank[lang] || bank.en, aiPowered: false };
 }
 

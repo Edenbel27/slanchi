@@ -8,6 +8,43 @@
   box-shadow: 0 2px 14px rgba(109, 40, 217, 0.05);
 }
 
+.navbar-home {
+  margin-bottom: -64px;
+  border-bottom: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.navbar-home .navbar-links {
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.navbar-home .navbar-link {
+  color: #403440;
+}
+
+.navbar-home .navbar-link:hover {
+  background: rgba(255, 255, 255, 0.72);
+  color: #302832;
+}
+
+.navbar-home .navbar-signin-btn {
+  border: 1px solid rgba(48, 40, 50, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  color: #302832;
+  box-shadow: none;
+}
+
+.navbar-home .mobile-menu-toggle {
+  border-color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.48);
+}
+
 .navbar-inner {
   max-width: 1240px;
   margin: 0 auto;
@@ -94,24 +131,6 @@
   flex-shrink: 0;
 }
 
-.quick-exit-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: #FFF1F2;
-  color: #BE123C;
-  border: 1px solid #FECDD3;
-  border-radius: 50px;
-  padding: 6px 11px;
-  font-size: 12px;
-  font-weight: 700;
-  transition: all 0.2s;
-}
-.quick-exit-btn:hover {
-  background: #FFE4E6;
-  border-color: #FDA4AF;
-}
-
 .navbar-signin-btn {
   padding: 8px 18px;
   min-height: 36px;
@@ -191,6 +210,13 @@
     padding: 14px 16px 18px;
     box-shadow: 0 12px 24px rgba(26, 18, 56, 0.12);
   }
+  .navbar-home .mobile-drawer {
+    margin: 0 12px;
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    border-radius: 0 0 16px 16px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+  }
   .mobile-drawer-links {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -223,9 +249,12 @@
 @media (max-width: 768px) {
   .navbar-inner { padding: 0 12px; }
   .logo-brand { font-size: 23px; }
-  .quick-exit-label { display: none; }
-  .quick-exit-btn { padding: 7px 9px; }
   .navbar-signin-btn { display: none; }
+  .navbar-home {
+    margin-bottom: 0;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.16);
+    background: linear-gradient(110deg, #F3E5E0 0%, #F6ECE8 55%, #E8ECEB 100%);
+  }
 
   .mobile-bottom-nav {
     display: grid;

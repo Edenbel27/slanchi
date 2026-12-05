@@ -37,30 +37,20 @@ export default function App() {
           <div className="app-shell">
             <Navbar />
             <Routes>
-              {/* Public routes (SRS FR-0.3: Learn accessible without account) */}
+              {/* Open educational & support-navigation routes (NFR-7.1, NFR-7.2: no account required) */}
               <Route path="/" element={<Home />} />
               <Route path="/signin" element={<SignIn />} />
               <Route path="/register" element={<Register />} />
               <Route path="/learn" element={<Learn />} />
               <Route path="/learn/topics/:topicId" element={<Learn />} />
               <Route path="/learn/lessons/:lessonId" element={<LessonView />} />
+              <Route path="/relationship-check" element={<RelationshipCheck />} />
+              <Route path="/hervoice" element={<HerVoice />} />
+              <Route path="/parent-child" element={<ParentChild />} />
+              <Route path="/safety-toolkit" element={<SafetyToolkit />} />
+              <Route path="/get-help" element={<GetHelp />} />
 
-              {/* Protected routes (SRS FR-0.2: 5 protected areas) */}
-              <Route path="/relationship-check" element={
-                <ProtectedRoute><RelationshipCheck /></ProtectedRoute>
-              } />
-              <Route path="/hervoice" element={
-                <ProtectedRoute><HerVoice /></ProtectedRoute>
-              } />
-              <Route path="/parent-child" element={
-                <ProtectedRoute><ParentChild /></ProtectedRoute>
-              } />
-              <Route path="/safety-toolkit" element={
-                <ProtectedRoute><SafetyToolkit /></ProtectedRoute>
-              } />
-              <Route path="/get-help" element={
-                <ProtectedRoute><GetHelp /></ProtectedRoute>
-              } />
+              {/* Optional account profile */}
               <Route path="/profile" element={
                 <ProtectedRoute><Profile /></ProtectedRoute>
               } />

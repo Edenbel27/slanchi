@@ -61,6 +61,10 @@ router.get('/lessons/:lessonId', (req, res) => {
         options: s.options.map(o => ({ optionId: o.optionId, text: pickLang(o.text, lang) })),
       })),
       relatedLessons: lesson.relatedLessons,
+      relatedLessonDetails: lesson.relatedLessons
+        .map(relId => lessons.find(l => l.lessonId === relId))
+        .filter(Boolean)
+        .map(rel => ({ lessonId: rel.lessonId, title: pickLang(rel.title, lang) })),
     },
     error: null,
   });

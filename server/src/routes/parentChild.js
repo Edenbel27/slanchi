@@ -3,7 +3,7 @@ const { parentChildArticles, parentQuestions, pickLang } = require('../data/stor
 const authMiddleware = require('../middleware/auth');
 
 const router = express.Router();
-router.use(authMiddleware);
+router.use(authMiddleware.optionalAuth);
 
 function getLang(req) {
   return req.query.lang || req.headers['accept-language']?.split(',')[0]?.slice(0, 2) || 'en';

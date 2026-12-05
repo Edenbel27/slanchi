@@ -364,7 +364,7 @@ export default function SafetyToolkit() {
               ))}
             </div>
             <div className="disclaimer-box">
-              {t('pstModalDefenseNote')}
+              <strong>{t('pstQualifiedCriteriaTitle')}</strong> {t('pstQualifiedCriteriaDesc')} {t('pstModalDefenseNote')}
             </div>
           </div>
         </div>
