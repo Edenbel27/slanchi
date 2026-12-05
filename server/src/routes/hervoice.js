@@ -2,7 +2,7 @@ const express = require('express');
 const { stories, comments, moderationLog, contentReports, pickLang } = require('../data/store');
 const store = require('../data/store');
 const authMiddleware = require('../middleware/auth');
-const { moderateCommentWithAI, generateSupportPreview } = require('../services/aiService');
+const { moderateStoryForPrototype, moderateCommentWithAI } = require('../services/aiService');
 
 const router = express.Router();
 router.use(authMiddleware.optionalAuth);
@@ -103,12 +103,33 @@ router.post('/stories', (req, res) => {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'displayOption must be "anonymous" or "pseudonymous".' } });
   }
   if (syntheticAcknowledged !== true) {
-    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Stories submitted in this prototype must be fictional examples.' } });
+    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Only fictional examples can be shared here.' } });
   }
   const chosenName = typeof displayName === 'string' ? displayName.trim().slice(0, 50) : '';
   if (displayOption === 'pseudonymous' && !chosenName) {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'A display name is required when choosing a display name.' } });
   }
+
+  const moderation = moderateStoryForPrototype(`${title}\n${body}`, lang);
+  moderationLog.unshift({
+    id: `log_${Date.now()}`,
+    status: moderation.status,
+    category: moderation.category,
+    reason: moderation.reason,
+    engine: moderation.engine,
+    timestamp: new Date().toISOString(),
+  });
+  if (moderation.status !== 'approved') {
+    return res.json({
+      data: {
+        status: moderation.status,
+        category: moderation.category,
+        moderationNote: moderation.reason,
+      },
+      error: null,
+    });
+  }
+
   let authorDisplay = ANON_LABELS[lang] || ANON_LABELS.en;
   if (displayOption === 'pseudonymous') {
     authorDisplay = chosenName;
@@ -251,10 +272,10 @@ router.post('/stories/:storyId/comments', async (req, res) => {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Comment body must be 500 characters or fewer.' } });
   }
   if (syntheticAcknowledged !== true) {
-    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Comments submitted in this prototype must be fictional examples.' } });
+    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Only fictional replies can be posted here.' } });
   }
 
-  const modResult = await moderateCommentWithAI(trimmedBody, lang);
+  const modResult = await moderateCommentWithAI(trimmedBody, lang, { useExternalAI: false });
   const commentId = `cmt_${store.nextCommentId}`;
   store.incrementCommentId();
   const comment = {
@@ -325,14 +346,12 @@ router.get('/moderation-log', (req, res) => {
     category: pickLang(l.category, lang),
     timestamp: l.timestamp,
   }));
-  const engineLabel = process.env.GEMINI_API_KEY
-    ? { en: 'Gemini AI Safety Shield', am: 'Gemini AI Safety Shield', so: 'Gemini AI Safety Shield', om: 'Gemini AI Safety Shield' }
-    : {
-        en: 'Slanchi AI Safety Shield (Demo Classifier)',
-        am: 'Slanchi AI Safety Shield (የናሙና መለያ)',
-        so: 'Slanchi AI Safety Shield (Kala-soocaha Tijaabada)',
-        om: 'Slanchi AI Safety Shield (Adda Baastuu Yaalii)',
-      };
+  const engineLabel = {
+    en: 'Slanchi AI Safety Shield (Demo Classifier)',
+    am: 'Slanchi AI Safety Shield (የናሙና መለያ)',
+    so: 'Slanchi AI Safety Shield (Kala-soocaha Tijaabada)',
+    om: 'Slanchi AI Safety Shield (Adda Baastuu Yaalii)',
+  };
   res.json({
     data: {
       logs: localizedLogs,

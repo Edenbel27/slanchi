@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
-  Heart, MessageCircle, ArrowRight, X, ShieldCheck, ShieldAlert, Trash2, Lock, Unlock, Flag,
+  Heart, MessageCircle, ArrowRight, X, ShieldCheck, ShieldAlert, Trash2, Lock, Unlock, Flag, Bot,
 } from 'lucide-react';
 import api from '../services/api';
 import PageLayout from '../components/layout/PageLayout';
@@ -26,6 +26,23 @@ const CATEGORY_KEY_MAP = {
   'Others': 'others',
 };
 
+function getGuideResponseKey(message) {
+  const text = message.toLowerCase();
+  if (/(danger|unsafe|hurt|threat|emergency|scared|አደጋ|ጎዳ|ፈራ|khatar|dhaawac|cabsi|balaa|miidhaa|sodaadhe)/i.test(text)) {
+    return 'hvChatEmergencyReply';
+  }
+  if (/(boundar|consent|say no|personal space|ወሰን|ፈቃድ|maya|xuduud|hayyama)/i.test(text)) {
+    return 'hvChatBoundaryReply';
+  }
+  if (/(friend|support someone|help someone|how to help|ጓደኛ|ደግፍ|saaxiib|taageer|hiriyyaa|deeggari)/i.test(text)) {
+    return 'hvChatFriendReply';
+  }
+  if (/(warning|sign|abuse|control|pressure|monitor|ጥቃት|ምልክት|xadgudub|calaamad|miidhaa|mallattoo)/i.test(text)) {
+    return 'hvChatWarningReply';
+  }
+  return 'hvChatGeneralReply';
+}
+
 export default function HerVoice() {
   const { t, lang } = useLang();
   const [stories, setStories] = useState([]);
@@ -47,6 +64,7 @@ export default function HerVoice() {
   const [showModPanel, setShowModPanel] = useState(false);
 
   const [showShareModal, setShowShareModal] = useState(false);
+  const [shareSafetyFeedback, setShareSafetyFeedback] = useState(null);
   const [shareForm, setShareForm] = useState({
     title: '',
     body: '',
@@ -60,6 +78,10 @@ export default function HerVoice() {
   const [shareLoading, setShareLoading] = useState(false);
   const [shareResult, setShareResult] = useState(null);
   const [commentDemoAcknowledged, setCommentDemoAcknowledged] = useState(false);
+  const [guideMessages, setGuideMessages] = useState([]);
+  const [guideInput, setGuideInput] = useState('');
+  const [showGuideChat, setShowGuideChat] = useState(false);
+  const guideInputRef = useRef(null);
   const [toast, setToast] = useState('');
 
   async function fetchStories(cat = activeCategory, pg = page) {
@@ -96,9 +118,19 @@ export default function HerVoice() {
     fetchModLog();
   }, [lang]);
 
+  useEffect(() => {
+    if (showGuideChat) guideInputRef.current?.focus();
+  }, [showGuideChat]);
+
   function showNotice(msg) {
     setToast(msg);
     setTimeout(() => setToast(''), 3500);
+  }
+
+  function openShareModal() {
+    setShareSafetyFeedback(null);
+    setShareError('');
+    setShowShareModal(true);
   }
 
   async function openStoryReader(storyId) {
@@ -161,9 +193,14 @@ export default function HerVoice() {
   async function handleShareSubmit(e) {
     e.preventDefault();
     setShareError('');
+    setShareSafetyFeedback(null);
     setShareLoading(true);
     try {
       const res = await api.post('/hervoice/stories', shareForm);
+      if (res.data.data.status !== 'published_demo') {
+        setShareSafetyFeedback(res.data.data);
+        return;
+      }
       setShareResult(res.data.data);
       setShareForm({
         title: '',
@@ -181,6 +218,18 @@ export default function HerVoice() {
     } catch (err) {
       setShareError(err.response?.data?.error?.message || t('storyErrorMsg'));
     } finally { setShareLoading(false); }
+  }
+
+  function sendGuideMessage(message, responseKey) {
+    const text = message.trim().slice(0, 240);
+    if (!text) return;
+    setGuideMessages(prev => [...prev, { role: 'user', text }, { role: 'assistant', text: t(responseKey || getGuideResponseKey(text)) }].slice(-10));
+    setGuideInput('');
+  }
+
+  function handleGuideSubmit(e) {
+    e.preventDefault();
+    sendGuideMessage(guideInput);
   }
 
   async function handleToggleComments(story) {
@@ -241,7 +290,7 @@ export default function HerVoice() {
             <p className="hv-tagline">{t('hvTagline')}</p>
             <p className="hv-hero-desc">{t('hvDesc')}</p>
             <div className="hv-hero-actions">
-              <button className="btn-primary" onClick={() => setShowShareModal(true)}>
+              <button className="btn-primary" onClick={openShareModal}>
                 {t('shareStory')} <ArrowRight size={16} />
               </button>
               <ReadAloudButton text={`${t('hvHeroHeading')}. ${t('hvDesc')}`} />
@@ -256,11 +305,6 @@ export default function HerVoice() {
           </div>
         </section>
 
-        <div className="hv-synthetic-banner" role="note">
-          <ShieldCheck size={18} aria-hidden="true" />
-          <p>{t('hvSyntheticBanner')}</p>
-        </div>
-
         <section className="hv-feed-section" aria-labelledby="hv-feed-title">
           <div className="hv-feed-heading" id="hv-feed-top">
             <div>
@@ -268,7 +312,7 @@ export default function HerVoice() {
               <h2 id="hv-feed-title">{t('hvFeedTitle')}</h2>
               <p>{t('hvFeedIntro')}</p>
             </div>
-            <button className="btn-secondary" onClick={() => setShowShareModal(true)}>
+            <button className="btn-secondary" onClick={openShareModal}>
               {t('shareStory')} <ArrowRight size={15} />
             </button>
           </div>
@@ -440,6 +484,71 @@ export default function HerVoice() {
           </div>
         </section>
 
+        <div className="hv-chat-widget">
+          {showGuideChat && (
+            <section
+              className="card hv-guide-chat"
+              id="hv-chat-panel"
+              role="dialog"
+              aria-modal="false"
+              aria-labelledby="hv-chat-title"
+            >
+              <div className="hv-chat-heading">
+                <Bot size={19} aria-hidden="true" />
+                <div>
+                  <h2 id="hv-chat-title">{t('hvChatTitle')}</h2>
+                  <p>{t('hvChatIntro')}</p>
+                </div>
+                <button
+                  type="button"
+                  className="hv-chat-close"
+                  aria-label={t('hvCloseChat')}
+                  onClick={() => setShowGuideChat(false)}
+                >
+                  <X size={17} />
+                </button>
+              </div>
+              <div className="hv-chat-prompts" role="group" aria-label={t('hvChatTitle')}>
+                <button type="button" onClick={() => sendGuideMessage(t('hvChatWarningQuestion'), 'hvChatWarningReply')}>{t('hvChatWarningQuestion')}</button>
+                <button type="button" onClick={() => sendGuideMessage(t('hvChatBoundaryQuestion'), 'hvChatBoundaryReply')}>{t('hvChatBoundaryQuestion')}</button>
+                <button type="button" onClick={() => sendGuideMessage(t('hvChatFriendQuestion'), 'hvChatFriendReply')}>{t('hvChatFriendQuestion')}</button>
+              </div>
+              {guideMessages.length > 0 && (
+                <div className="hv-chat-messages" role="log" aria-live="polite">
+                  {guideMessages.map((message, index) => (
+                    <p key={`${index}-${message.role}`} className={`hv-chat-message ${message.role}`}>{message.text}</p>
+                  ))}
+                </div>
+              )}
+              <form className="hv-chat-form" onSubmit={handleGuideSubmit}>
+                <input
+                  ref={guideInputRef}
+                  value={guideInput}
+                  maxLength={240}
+                  onChange={e => setGuideInput(e.target.value)}
+                  placeholder={t('hvChatPlaceholder')}
+                  aria-label={t('hvChatPlaceholder')}
+                />
+                <button type="submit" className="hv-send-btn" aria-label={t('hvChatSend')} disabled={!guideInput.trim()}>
+                  <ArrowRight size={16} />
+                </button>
+              </form>
+              <p className="hv-chat-privacy">{t('hvChatPrivacy')}</p>
+            </section>
+          )}
+          <button
+            type="button"
+            className="hv-chat-launcher"
+            aria-haspopup="dialog"
+            aria-expanded={showGuideChat}
+            aria-controls="hv-chat-panel"
+            onClick={() => setShowGuideChat(open => !open)}
+          >
+            {showGuideChat ? <X size={18} /> : <Bot size={19} />}
+            <span>{showGuideChat ? t('hvCloseChat') : t('hvChatLauncher')}</span>
+          </button>
+        </div>
+
       {/* Story Reader & AI Comment Moderation Modal */}
       {selectedStory && (
         <div className="modal-overlay" onClick={() => setSelectedStory(null)}>
@@ -588,11 +697,11 @@ export default function HerVoice() {
 
       {/* Share Story Modal */}
       {showShareModal && (
-        <div className="modal-overlay" onClick={() => { setShowShareModal(false); setShareResult(null); setShareError(''); }}>
+        <div className="modal-overlay" onClick={() => { setShowShareModal(false); setShareResult(null); setShareError(''); setShareSafetyFeedback(null); }}>
           <div className="modal-box hv-modal-box" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{t('shareYourStory')}</h2>
-              <button className="modal-close" aria-label={t('close')} onClick={() => { setShowShareModal(false); setShareResult(null); }}><X size={18} /></button>
+              <button className="modal-close" aria-label={t('close')} onClick={() => { setShowShareModal(false); setShareResult(null); setShareSafetyFeedback(null); }}><X size={18} /></button>
             </div>
             {shareResult ? (
               <div className="share-success">
@@ -618,6 +727,7 @@ export default function HerVoice() {
             ) : (
               <form onSubmit={handleShareSubmit}>
                 <div className="hv-modal-banner">{t('hvModalBanner')}</div>
+                <div className="hv-safety-demo-note"><ShieldCheck size={15} /> {t('hvStorySafetyNote')}</div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="hv-story-title">{t('storyTitle')}</label>
                   <input
@@ -625,7 +735,7 @@ export default function HerVoice() {
                     placeholder={t('storyTitlePlaceholder')}
                     value={shareForm.title}
                     maxLength={120}
-                    onChange={e => setShareForm(f => ({ ...f, title: e.target.value }))}
+                    onChange={e => { setShareSafetyFeedback(null); setShareForm(f => ({ ...f, title: e.target.value })); }}
                     required
                   />
                 </div>
@@ -649,7 +759,7 @@ export default function HerVoice() {
                     placeholder={t('shareFreelyPlaceholder')}
                     value={shareForm.body}
                     maxLength={5000}
-                    onChange={e => setShareForm(f => ({ ...f, body: e.target.value }))}
+                    onChange={e => { setShareSafetyFeedback(null); setShareForm(f => ({ ...f, body: e.target.value })); }}
                     required
                   />
                 </div>
@@ -709,6 +819,15 @@ export default function HerVoice() {
                   />
                   <span>{t('hvSyntheticAck')}</span>
                 </label>
+                {shareSafetyFeedback && (
+                  <div className={`hv-inline-mod-alert ${shareSafetyFeedback.status}`} role="alert">
+                    <ShieldAlert size={16} />
+                    <div>
+                      <strong>{shareSafetyFeedback.status === 'blocked' ? t('hvStoryBlockedHeading') : t('hvStoryHeldHeading')}</strong>
+                      <div>{shareSafetyFeedback.moderationNote}</div>
+                    </div>
+                  </div>
+                )}
                 {shareError && <div className="form-error" style={{ marginBottom: 12 }}>{shareError}</div>}
                 <button type="submit" className="btn-primary" style={{ width: '100%', padding: 13 }} disabled={shareLoading}>
                   {shareLoading ? t('submitting') : t('submitStory')}

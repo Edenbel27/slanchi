@@ -16,6 +16,35 @@ const HARMFUL_PATTERNS = [
   'soba', 'sobda', 'balleessaa kee', 'callisi', 'gowwaa', 'siif mala', 'haqi',
 ];
 
+const STORY_HARMFUL_PATTERNS = [
+  /\byou(?:'re| are)\s+(?:lying|a liar|fake|to blame)\b/i,
+  /\bwhy are you lying\b/i,
+  /\byour fault\b/i,
+  /\byou asked for it\b/i,
+  /\byou deserved (?:it|that)\b/i,
+  /\bkill yourself\b/i,
+  /\bshut up\b/i,
+  /\bdelete this\b/i,
+  /\bnobody cares\b/i,
+  /ጥፋትሽ|ይገባሻል|ዝም በይ|ደደብ/,
+  /qaladkaa|waad mudan tahay|aamus|nacasyahay/i,
+  /balleessaa kee|siif mala|callisi|gowwaa/i,
+];
+
+const EXPLICIT_PROFANITY_PATTERN = /\bfuck(?:er|ers|ing|ed|s)?\b/i;
+const PROFANITY_MESSAGES = {
+  en: 'This wording includes profanity that is not allowed here. Please edit it and try again.',
+  am: 'ይህ ጽሑፍ እዚህ የማይፈቀድ ስድብ ይዟል። እባክህ አስተካክለህ እንደገና ሞክር።',
+  so: 'Qoraalkani wuxuu ka kooban yahay aflagaaddo aan halkan la oggolayn. Fadlan wax ka beddel oo mar kale isku day.',
+  om: "Barreeffamni kun jechoota asitti hin hayyamamne of keessaa qaba. Maaloo sirreessii irra deebi'ii yaali.",
+};
+const SAFETY_ENGINE_LABELS = {
+  en: 'Slanchi AI Safety Shield (Demo Classifier)',
+  am: 'Slanchi AI Safety Shield (የናሙና መለያ)',
+  so: 'Slanchi AI Safety Shield (Kala-soocaha Tijaabada)',
+  om: 'Slanchi AI Safety Shield (Adda Baastuu Yaalii)',
+};
+
 const SUPPORTIVE_PATTERNS = [
   'believe you', 'not your fault', 'not alone', 'support', 'strength', 'brave',
   'courage', 'love', 'safe', 'proud', 'hear you', 'here for you', 'hope',
@@ -48,14 +77,53 @@ async function callGemini(prompt) {
   }
 }
 
-async function moderateCommentWithAI(text, lang = 'en') {
+function moderateStoryForPrototype(text, lang = 'en') {
+  const profanityDetected = EXPLICIT_PROFANITY_PATTERN.test(text);
+  const flagged = profanityDetected || STORY_HARMFUL_PATTERNS.some(pattern => pattern.test(text));
+  const reportedSpeech = /\b(?:he|she|they|someone|my partner|my friend)\s+(?:said|told me)\b|\bi was told\b|\bthey called me\b/i.test(text);
+  const messages = {
+    en: 'The safety check detected wording that may blame or hurt someone, so the story was not published. Stories can describe abuse; automated checks can make mistakes.',
+    am: 'ይህ ማሳያ ሰውን ሊወቅስ ወይም ሊጎዳ የሚችል ቃል ስላገኘ ታሪኩን አላተመም። ታሪኮች ጥቃትን ሊገልጹ ይችላሉ፤ ይህ ቀላል ማጣሪያ ሊሳሳት ይችላል።',
+    so: 'Tijaabadani waxay ogaatay erayo eedayn ama dhaawac keeni kara, sidaas darteed sheekada lama daabicin. Sheekooyinku way ka hadli karaan xadgudub; hubintan fudud way qaldami kartaa.',
+    om: 'Yaaliin kun jechoota nama komatan ykn miidhan argatee, kanaaf seenaan hin maxxanfamne. Seenaan miidhaa ibsuu danda’a; sakatta’iinsi salphaan kun dogoggoruu danda’a.',
+  };
+  const reviewMessages = {
+    en: 'This wording may be quoted from an experience. The story is held rather than treated as harmful; it is not sent to a human reviewer.',
+    am: 'ይህ ቃል ከተካፈለ ተሞክሮ የተጠቀሰ ሊሆን ይችላል። ማሳያው ጥቃትን የሚገልጽ ታሪክን እንደ ጎጂ ከመቁጠር ይልቅ ይይዘዋል፤ ለሰው ገምጋሚ አይላክም።',
+    so: 'Erayadani waxay noqon karaan oraah laga soo xigtay waayo-aragnimo. Tijaabadani way hakisaa halkii ay sheeko xadgudub ka hadlaysa waxyeello u aqoonsan lahayd; qof dib-u-eegaya looma diro.',
+    om: 'Jechoonni kun muuxannoo keessaa kan caqasaman ta’uu danda’u. Yaaliin kun seenaa miidhaa ibsu miidhaa qabu jedhee ilaaluu irra qabee tura; nama ilaaluuf hin ergamu.',
+  };
+  return {
+    status: !flagged ? 'approved' : profanityDetected || !reportedSpeech ? 'blocked' : 'pending_review',
+    reason: !flagged
+      ? 'Passed the local safety check.'
+      : profanityDetected
+      ? (PROFANITY_MESSAGES[lang] || PROFANITY_MESSAGES.en)
+      : reportedSpeech
+      ? (reviewMessages[lang] || reviewMessages.en)
+      : (messages[lang] || messages.en),
+    category: profanityDetected ? 'Profanity' : flagged ? 'Potentially harmful wording' : 'Respectful content',
+    engine: SAFETY_ENGINE_LABELS[lang] || SAFETY_ENGINE_LABELS.en,
+  };
+}
+
+async function moderateCommentWithAI(text, lang = 'en', { useExternalAI = true } = {}) {
   const trimmed = (text || '').trim();
   const lower = trimmed.toLowerCase();
+  if (EXPLICIT_PROFANITY_PATTERN.test(trimmed)) {
+    return {
+      status: 'blocked',
+      reason: PROFANITY_MESSAGES[lang] || PROFANITY_MESSAGES.en,
+      category: 'Profanity',
+      aiPowered: false,
+      engine: SAFETY_ENGINE_LABELS[lang] || SAFETY_ENGINE_LABELS.en,
+    };
+  }
   const langNames = { en: 'English', am: 'Amharic', so: 'Somali', om: 'Afaan Oromoo' };
   const targetLang = langNames[lang] || 'English';
 
   // Try Gemini API if key is configured
-  if (process.env.GEMINI_API_KEY) {
+  if (useExternalAI && process.env.GEMINI_API_KEY) {
     const prompt = `You are a trauma-informed community safety moderator for Slanchi, a GBV survivor support platform.
 Classify the following comment into exactly one status:
 - "blocked": harassment, victim-blaming ("your fault", "you deserved it"), insults, disbelief/silencing ("lying", "fake", "shut up"), threats, or abusive language in any language (English, Amharic, Somali, Afaan Oromoo).
@@ -86,13 +154,7 @@ Comment: """${trimmed}"""`;
     }
   }
 
-  const engineLabels = {
-    en: 'Slanchi AI Safety Shield (Demo Classifier)',
-    am: 'Slanchi AI Safety Shield (የናሙና መለያ)',
-    so: 'Slanchi AI Safety Shield (Kala-soocaha Tijaabada)',
-    om: 'Slanchi AI Safety Shield (Adda Baastuu Yaalii)',
-  };
-  const engine = engineLabels[lang] || engineLabels.en;
+  const engine = SAFETY_ENGINE_LABELS[lang] || SAFETY_ENGINE_LABELS.en;
 
   // Strip explicit survivor-exonerating phrases before checking victim-blaming keywords
   const blameCheckText = lower
@@ -219,6 +281,7 @@ async function generateSupportPreview({ mode, message, lang = 'en' }) {
 }
 
 module.exports = {
+  moderateStoryForPrototype,
   moderateCommentWithAI,
   generateSupportPreview,
 };
