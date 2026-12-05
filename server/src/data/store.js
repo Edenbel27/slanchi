@@ -503,7 +503,7 @@ const blogPosts = [
     reflectionQuiz: {
       question: {
         en: 'When you share a concern, what usually happens?',
-        am: 'Yeroo yaaddoo keessan qooddan, yeroo baay’ee maaltu ta’a?',
+        am: 'ስጋትዎን ሲያካፍሉ፣ አብዛኛውን ጊዜ ምን ይከሰታል?',
         so: 'Markaad walaac la wadaagto, maxaa badanaa dhaca?',
         om: 'Yeroo yaaddoo kee qooddattu, yeroo baay’ee maaltu ta’a?',
       },
@@ -558,7 +558,7 @@ const blogPosts = [
     reflectionQuiz: {
       question: {
         en: 'How do you feel about sharing passwords or private messages?',
-        am: 'Jecha iccitii ykn ergaa dhuunfaa qooduun maal sitti dhagahama?',
+        am: 'የይለፍ ቃላትን ወይም የግል መልዕክቶችን ስለማጋራት ምን ይሰማዎታል?',
         so: 'Sidee ayaad ka dareentaa wadaagista furaha sirta ama fariimaha gaarka ah?',
         om: 'Jecha iccitii ykn ergaa dhuunfaa qooduun maal sitti dhagahama?',
       },
@@ -613,7 +613,7 @@ const blogPosts = [
     reflectionQuiz: {
       question: {
         en: 'During disagreements, do you feel safe to share a different opinion?',
-        am: 'Yeroo wal hin galle, yaada garaagaraa nagaan qooduun ni danda’ama?',
+        am: 'ባለመስማማት ጊዜ፣ የተለየ ሐሳብ ለማካፈል ደህንነት ይሰማዎታል?',
         so: 'Marka aad is khilaaftaan, ma dareentaa ammaan inaad fikrad ka duwan sheegto?',
         om: 'Yeroo wal-dhabdan yaada garaagaraa nagaan qooduu dandeessaa?',
       },
@@ -1040,10 +1040,10 @@ const parentChildArticles = [
       om: 'Qaamni Kee Kan Keeti',
     },
     body: {
-      en: 'Every part of your body belongs to you. No one should touch you in a way that makes you feel scared, uncomfortable, or confused. You are always allowed to say no — even to grown-ups. If someone touches you in a way that feels wrong, it is never your fault. Tell a trusted adult right away.',
-      am: 'እያንዳንዱ የአካልሽ ክፍል የአንቺ ነው። ማንም ሰው እንድትፈሪ ወይም እንድትጨነቂ በሚያደርግ መልኩ ሊነካሽ አይገባም። ሁልጊዜ "አይ" ማለት ትችያለሽ — ለአዋቂዎችም ቢሆን። አንድ ሰው መጥፎ በሚሰማሽ መልኩ ከነካሽ፣ በፍጹም ጥፋትሽ አይደለም። ወዲያውኑ ለምታምኚው አዋቂ ሰው ንገሪ።',
-      so: 'Qayb kasta oo jidhkaaga ka mid ah adiga ayaa leh. Qofna kuma taaban karo si cabsi ama raaxo-darro ku gelisa. Had iyo jeer waad oran kartaa maya. Weligaa khaladkaaga ma aha.',
-      om: 'Kutaan qaama keetii hundi kan keeti. Namni kamiyyuu haala sodaachisaa ykn hin tolleen si tuquu hin qabu. Yeroo hunda lakkii jechuu dandeessa. Gonkumaa balleessaa kee miti.',
+      en: 'Every part of your body belongs to you — including your private body parts (the parts covered by your underwear or swimsuit). Consent means someone asks first and respects your "no". No one should touch your private parts or touch you in a way that feels scared, uncomfortable, or confused, except when a parent or doctor needs to keep you healthy with a parent nearby. If someone touches you in a way that feels wrong, it is never your fault. Tell a trusted adult right away.',
+      am: 'እያንዳንዱ የአካልሽ ክፍል የአንቺ ነው — የግል የአካል ክፍሎችሽን ጨምሮ (በውስጥ ልብስ ወይም በመዋኛ ልብስ የሚሸፈኑ ክፍሎች)። ፈቃድ ማለት ሰው አስቀድሞ ሲጠይቅሽ እና "አይ" ማለትሽን ሲያከብር ነው። ማንም ሰው እንድትፈሪ ወይም ምቾት እንዳይሰማሽ በሚያደርግ መልኩ ሊነካሽ አይገባም። አንድ ሰው መጥፎ በሚሰማሽ መልኩ ከነካሽ፣ በፍጹም ጥፋትሽ አይደለም። ወዲያውኑ ለምታምኚው አዋቂ ሰው ንገሪ።',
+      so: 'Qayb kasta oo jidhkaaga ka mid ah adiga ayaa leh — oo ay ku jiraan qaybaha gaarka ah ee jidhkaaga (meelaha dharka hoose daboolo). Ogolaansho waxay ka dhigan tahay in qofku ku weydiiyo oo uu ixtiraamo "maya" daada. Qofna kuma taaban karo si cabsi ama raaxo-darro ku gelisa. Weligaa khaladkaaga ma aha. Isla markiiba u sheeg qof weyn oo aad ku kalsoon tahay.',
+      om: 'Kutaan qaama keetii hundi kan keeti — kutaalee qaama dhuunfaa (kutaalee uffata jalaatiin haguugaman) dabalatee. Hayyamni jechuun namni tokko dursa si gaafatee "lakkii" kee kabajuu dha. Namni kamiyyuu haala sodaachisaa ykn hin tolleen si tuquu hin qabu. Gonkumaa balleessaa kee miti. Yeroodhuma nama guddaa amantuutti himi.',
     },
     keyMessages: {
       en: [
@@ -1476,9 +1476,14 @@ const helpServices = [
 let reflections = [];
 let parentQuestions = [];
 let abuseReports = [];
+let contentReports = [];
 let contactMessages = [];
 let safetyPlans = {};
 let nextCommentId = 100;
+
+// Content reports log — SRS FR-3.5
+// Each entry: { reportId, type ('story'|'comment'), targetId, reportedBy, reason, createdAt }
+const contentReports = [];
 
 module.exports = {
   users,
@@ -1490,12 +1495,14 @@ module.exports = {
   stories,
   comments,
   moderationLog,
+  contentReports,
   parentChildArticles,
   safetyToolkitSections,
   helpServices,
   reflections,
   parentQuestions,
   abuseReports,
+  contentReports,
   contactMessages,
   safetyPlans,
   pickLang,

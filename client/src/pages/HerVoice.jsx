@@ -205,6 +205,14 @@ export default function HerVoice() {
     } catch {}
   }
 
+  async function handleReportComment(commentId, e) {
+    e?.stopPropagation();
+    try {
+      const res = await api.post(`/hervoice/comments/${commentId}/report`);
+      showNotice(res.data.data.message);
+    } catch {}
+  }
+
   function handleSidebarAction(key) {
     if (key === 'share' || key === 'anon') {
       setShowShareModal(true);
@@ -512,7 +520,17 @@ export default function HerVoice() {
                     <div key={c.commentId} className="hv-comment-item">
                       <div className="hv-comment-top">
                         <strong>{c.authorDisplay}</strong>
-                        <span className="badge badge-green">{t('aiVerifiedSupportive')}</span>
+                        <div className="hv-comment-top-right">
+                          <span className="badge badge-green">{t('aiVerifiedSupportive')}</span>
+                          <button
+                            type="button"
+                            className="hv-comment-report-btn"
+                            title={t('reportComment')}
+                            onClick={(e) => handleReportComment(c.commentId, e)}
+                          >
+                            <Flag size={12} />
+                          </button>
+                        </div>
                       </div>
                       <p>{c.body}</p>
                     </div>

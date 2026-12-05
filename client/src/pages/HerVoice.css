@@ -211,6 +211,17 @@
 .hv-comments-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .hv-comment-item { background: var(--purple-50); padding: 12px; border-radius: var(--radius-sm); }
 .hv-comment-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 13px; }
+.hv-comment-top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.hv-comment-report-btn {
+  background: none; border: none;
+  color: var(--gray-400);
+  padding: 3px 5px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.15s, background 0.15s;
+}
+.hv-comment-report-btn:hover { color: var(--error, #DC2626); background: #FEE2E2; }
 .hv-comment-item p { font-size: 13.5px; color: var(--gray-700); line-height: 1.5; }
 
 .hv-demo-pills { display: flex; gap: 8px; flex-wrap: wrap; }

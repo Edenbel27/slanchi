@@ -1,11 +1,11 @@
 const express = require('express');
-const { stories, comments, moderationLog, users, pickLang } = require('../data/store');
+const { stories, comments, moderationLog, contentReports, users, pickLang } = require('../data/store');
 const store = require('../data/store');
 const authMiddleware = require('../middleware/auth');
 const { moderateCommentWithAI } = require('../services/aiService');
 
 const router = express.Router();
-router.use(authMiddleware);
+router.use(authMiddleware.optionalAuth);
 
 function getLang(req) {
   return req.query.lang || req.headers['accept-language']?.split(',')[0]?.slice(0, 2) || 'en';
@@ -88,6 +88,9 @@ router.get('/stories/:storyId', (req, res) => {
 });
 
 // POST /hervoice/stories
+// NFR-3.1: Stories describing personal abuse experiences are always accepted and published.
+//           Moderation applies only to *comments* (harmful responses). Stories are never
+//           removed solely because they describe abuse or difficult experiences.
 router.post('/stories', (req, res) => {
   const lang = getLang(req);
   const { title, body, displayOption, commentsEnabled, category } = req.body;
@@ -290,6 +293,8 @@ router.get('/moderation-log', (req, res) => {
   const localizedLogs = moderationLog.slice(0, 12).map(l => ({
     ...l,
     preview: pickLang(l.preview, lang),
+    // categoryLabel: resolved plain string used by the UI badge row
+    categoryLabel: pickLang(l.category, lang),
     category: pickLang(l.category, lang),
     reason: pickLang(l.reason, lang),
   }));
@@ -310,9 +315,24 @@ router.get('/moderation-log', (req, res) => {
   });
 });
 
-// POST /hervoice/stories/:storyId/report
+// POST /hervoice/stories/:storyId/report  (SRS FR-3.5)
+// NFR-3.1: A story is NOT removed here — only a safety review flag is recorded.
+//           Moderation targets harmful *responses*, not survivor experiences.
 router.post('/stories/:storyId/report', (req, res) => {
   const lang = getLang(req);
+  const story = stories.find(s => s.storyId === req.params.storyId);
+  if (!story) return res.status(404).json({ data: null, error: { code: 'NOT_FOUND', message: 'Story not found.' } });
+
+  const { reason } = req.body;
+  contentReports.unshift({
+    reportId: `rpt_story_${Date.now()}`,
+    type: 'story',
+    targetId: req.params.storyId,
+    reportedBy: req.user.userId,
+    reason: reason || null,
+    createdAt: new Date().toISOString(),
+  });
+
   const msgs = {
     en: 'Report submitted for safety review. Thank you.',
     am: 'ሪፖርቱ ለደህንነት ግምገማ ተልኳል። እናመሰግናለን።',
@@ -322,9 +342,23 @@ router.post('/stories/:storyId/report', (req, res) => {
   res.json({ data: { message: msgs[lang] || msgs.en }, error: null });
 });
 
-// POST /hervoice/comments/:commentId/report
+// POST /hervoice/comments/:commentId/report  (SRS FR-3.5)
 router.post('/comments/:commentId/report', (req, res) => {
   const lang = getLang(req);
+  const comment = comments.find(c => c.commentId === req.params.commentId);
+  if (!comment) return res.status(404).json({ data: null, error: { code: 'NOT_FOUND', message: 'Comment not found.' } });
+
+  const { reason } = req.body;
+  contentReports.unshift({
+    reportId: `rpt_cmt_${Date.now()}`,
+    type: 'comment',
+    targetId: req.params.commentId,
+    storyId: comment.storyId,
+    reportedBy: req.user.userId,
+    reason: reason || null,
+    createdAt: new Date().toISOString(),
+  });
+
   const msgs = {
     en: 'Comment reported for safety review. Thank you.',
     am: 'አስተያየቱ ለደህንነት ግምገማ ተዘግቧል። እናመሰግናለን።',
