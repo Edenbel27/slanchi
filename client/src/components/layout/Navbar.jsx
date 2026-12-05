@@ -17,6 +17,7 @@ export default function Navbar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isHome = location.pathname === '/';
+  const isLearn = location.pathname === '/learn' || location.pathname.startsWith('/learn/');
 
   const navItems = [
     { path: '/', label: t('home'), icon: <HomeIcon size={16} />, public: true },
@@ -52,7 +53,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={`navbar ${isHome ? 'navbar-home' : ''}`}>
+      <nav className={['navbar', isHome && 'navbar-home', isLearn && 'navbar-learn'].filter(Boolean).join(' ')}>
         <div className="navbar-inner">
           <Link to="/" className="navbar-logo" onClick={() => setMobileMenuOpen(false)}>
             <img className="navbar-logo-image" src="/images/slanchi-logo.png" alt="Slanchi" />

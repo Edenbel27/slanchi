@@ -223,7 +223,7 @@ export default function SafetyToolkit() {
               </div>
               <span className="pst-emerg-number">991 / 911</span>
             </div>
-            <div className="pst-emergency-item" style={{ background: '#EDE9FE' }}>
+            <div className="pst-emergency-item" style={{ background: 'var(--brand-wash)' }}>
               <span className="pst-emerg-icon">💜</span>
               <div className="pst-emerg-info">
                 <strong>{t('womensHelplineTitle')}</strong>

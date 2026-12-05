@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { useLang } from '../../context/LanguageContext';
 import './PageLayout.css';
 
-export default function PageLayout({ sidebar, children }) {
+export default function PageLayout({ sidebar, children, className = '' }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { t } = useLang();
 
@@ -39,7 +39,7 @@ export default function PageLayout({ sidebar, children }) {
           </div>
         </>
       )}
-      <div className="page-layout">
+      <div className={`page-layout ${className}`.trim()}>
         <main className="page-main">
           <div className="page-content">
             {children}

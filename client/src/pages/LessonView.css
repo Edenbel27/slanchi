@@ -44,3 +44,24 @@
 .related-lessons { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--gray-100); }
 .related-lessons h3 { font-size: 16px; font-weight: 700; color: var(--gray-900); margin-bottom: 12px; }
 .related-link { margin-right: 8px; }
+
+.lesson-load-error,
+.lesson-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid #e8e3f5;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--gray-700);
+}
+
+.lesson-load-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.scenario-answer-error {
+  margin: 0 0 10px;
+  color: #9f3434;
+  font-size: 13px;
+}

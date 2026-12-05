@@ -71,7 +71,7 @@
 
 .sidebar-bottom-note {
   margin: 14px;
-  background: linear-gradient(135deg, #F5F3FF 0%, #FCE7F3 100%);
+  background: linear-gradient(110deg, var(--brand-blush) 0%, var(--brand-pink) 100%);
   border: 1px solid rgba(244, 114, 182, 0.25);
   border-radius: var(--radius-md);
   padding: 16px 14px;

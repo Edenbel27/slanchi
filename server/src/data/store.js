@@ -1532,7 +1532,6 @@ const helpServices = [
 let reflections = [];
 let parentQuestions = [];
 let abuseReports = [];
-let contentReports = [];
 let contactMessages = [];
 let safetyPlans = {};
 let nextCommentId = 100;
@@ -1558,7 +1557,6 @@ module.exports = {
   reflections,
   parentQuestions,
   abuseReports,
-  contentReports,
   contactMessages,
   safetyPlans,
   pickLang,

@@ -1,5 +1,5 @@
 const express = require('express');
-const { stories, comments, moderationLog, users, contentReports, pickLang } = require('../data/store');
+const { stories, comments, moderationLog, contentReports, pickLang } = require('../data/store');
 const store = require('../data/store');
 const authMiddleware = require('../middleware/auth');
 const { moderateCommentWithAI, generateSupportPreview } = require('../services/aiService');
@@ -12,7 +12,6 @@ function getLang(req) {
 }
 
 const ANON_LABELS = { en: 'Anonymous', am: 'ያለ ስም', so: 'Qarsoodi', om: 'Dhokataa' };
-const MEMBER_LABELS = { en: 'Slanchi Member', am: 'የSlanchi አባል', so: 'Xubin Slanchi', om: 'Miseensa Slanchi' };
 const SUPPORTER_LABELS = { en: 'Community Supporter', am: 'የማህበረሰብ ደጋፊ', so: 'Taageere Bulsho', om: 'Deeggaraa Hawaasaa' };
 
 function getModerationSummary(storyId) {
@@ -96,18 +95,23 @@ router.get('/stories/:storyId', (req, res) => {
 // POST /hervoice/stories
 router.post('/stories', (req, res) => {
   const lang = getLang(req);
-  const { title, body, displayOption, displayName, commentsEnabled, category } = req.body;
-  if (!title || !body || !displayOption) {
+  const { title, body, displayOption, displayName, commentsEnabled, category, syntheticAcknowledged } = req.body;
+  if (typeof title !== 'string' || !title.trim() || typeof body !== 'string' || !body.trim() || !displayOption) {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'title, body, and displayOption are required.' } });
   }
   if (!['anonymous', 'pseudonymous'].includes(displayOption)) {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'displayOption must be "anonymous" or "pseudonymous".' } });
   }
-  const user = users.find(u => u.userId === req.user.userId);
+  if (syntheticAcknowledged !== true) {
+    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Stories submitted in this prototype must be fictional examples.' } });
+  }
   const chosenName = typeof displayName === 'string' ? displayName.trim().slice(0, 50) : '';
+  if (displayOption === 'pseudonymous' && !chosenName) {
+    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'A display name is required when choosing a display name.' } });
+  }
   let authorDisplay = ANON_LABELS[lang] || ANON_LABELS.en;
   if (displayOption === 'pseudonymous') {
-    authorDisplay = chosenName || (user && user.displayName) || (MEMBER_LABELS[lang] || MEMBER_LABELS.en);
+    authorDisplay = chosenName;
   }
   const storyId = `story_${Date.now()}`;
   const story = {
@@ -238,20 +242,26 @@ router.post('/stories/:storyId/comments', async (req, res) => {
   if (!story.commentsEnabled) {
     return res.status(403).json({ data: null, error: { code: 'FORBIDDEN', message: 'Comments are disabled on this story.' } });
   }
-  const { body } = req.body;
-  if (!body || body.trim().length === 0) {
+  const { body, syntheticAcknowledged } = req.body;
+  if (typeof body !== 'string' || body.trim().length === 0) {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Comment body is required.' } });
   }
+  const trimmedBody = body.trim();
+  if (trimmedBody.length > 500) {
+    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Comment body must be 500 characters or fewer.' } });
+  }
+  if (syntheticAcknowledged !== true) {
+    return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Comments submitted in this prototype must be fictional examples.' } });
+  }
 
-  const modResult = await moderateCommentWithAI(body, lang);
+  const modResult = await moderateCommentWithAI(trimmedBody, lang);
   const commentId = `cmt_${store.nextCommentId}`;
   store.incrementCommentId();
-  const user = users.find(u => u.userId === req.user.userId);
   const comment = {
     commentId,
     storyId: req.params.storyId,
-    body: body.trim(),
-    authorDisplay: user && user.displayName ? user.displayName : SUPPORTER_LABELS,
+    body: trimmedBody,
+    authorDisplay: SUPPORTER_LABELS,
     status: modResult.status,
     moderationReason: modResult.reason,
     createdAt: new Date().toISOString(),
@@ -261,7 +271,6 @@ router.post('/stories/:storyId/comments', async (req, res) => {
   moderationLog.unshift({
     id: `log_${Date.now()}`,
     storyId: req.params.storyId,
-    preview: body.trim().slice(0, 90),
     status: modResult.status,
     category: modResult.category,
     reason: modResult.reason,
@@ -311,10 +320,10 @@ router.post('/stories/:storyId/comments', async (req, res) => {
 router.get('/moderation-log', (req, res) => {
   const lang = getLang(req);
   const localizedLogs = moderationLog.slice(0, 12).map(l => ({
-    ...l,
-    preview: pickLang(l.preview, lang),
+    id: l.id,
+    status: l.status,
     category: pickLang(l.category, lang),
-    reason: pickLang(l.reason, lang),
+    timestamp: l.timestamp,
   }));
   const engineLabel = process.env.GEMINI_API_KEY
     ? { en: 'Gemini AI Safety Shield', am: 'Gemini AI Safety Shield', so: 'Gemini AI Safety Shield', om: 'Gemini AI Safety Shield' }

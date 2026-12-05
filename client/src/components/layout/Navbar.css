@@ -1,11 +1,11 @@
 .navbar {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(248, 246, 243, 0.96);
   backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
   z-index: 200;
-  border-bottom: 1px solid rgba(167, 139, 250, 0.16);
-  box-shadow: 0 2px 14px rgba(109, 40, 217, 0.05);
+  border-bottom: 1px solid var(--brand-border);
+  box-shadow: 0 2px 14px rgba(48, 40, 50, 0.04);
 }
 
 .navbar-home {
@@ -16,7 +16,14 @@
   backdrop-filter: none;
 }
 
-.navbar-home .navbar-links {
+.navbar-learn {
+  border-bottom: 1px solid var(--brand-border);
+  background: linear-gradient(110deg, var(--brand-blush) 0%, var(--brand-pink) 55%, var(--brand-sage) 100%);
+  box-shadow: none;
+}
+
+.navbar-home .navbar-links,
+.navbar-learn .navbar-links {
   padding: 3px;
   border: 1px solid rgba(255, 255, 255, 0.62);
   border-radius: 50px;
@@ -24,23 +31,33 @@
   backdrop-filter: blur(8px);
 }
 
-.navbar-home .navbar-link {
-  color: #403440;
+.navbar-home .navbar-link,
+.navbar-learn .navbar-link {
+  color: var(--brand-ink);
 }
 
-.navbar-home .navbar-link:hover {
+.navbar-home .navbar-link:hover,
+.navbar-learn .navbar-link:hover {
   background: rgba(255, 255, 255, 0.72);
-  color: #302832;
+  color: var(--brand-ink);
 }
 
-.navbar-home .navbar-signin-btn {
+.navbar-learn .navbar-link.active {
+  background: var(--brand-ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+.navbar-home .navbar-signin-btn,
+.navbar-learn .navbar-signin-btn {
   border: 1px solid rgba(48, 40, 50, 0.12);
   background: rgba(255, 255, 255, 0.82);
   color: #302832;
   box-shadow: none;
 }
 
-.navbar-home .mobile-menu-toggle {
+.navbar-home .mobile-menu-toggle,
+.navbar-learn .mobile-menu-toggle {
   border-color: rgba(255, 255, 255, 0.72);
   background: rgba(255, 255, 255, 0.48);
 }
@@ -78,6 +95,10 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  padding: 3px;
+  border: 1px solid rgba(203, 183, 180, 0.62);
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.42);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -96,15 +117,15 @@
 }
 
 .navbar-link:hover {
-  background: var(--purple-50);
-  color: var(--purple-700);
+  background: var(--brand-wash);
+  color: var(--brand-ink);
 }
 
 .navbar-link.active {
-  background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+  background: var(--brand-ink);
   color: white;
   font-weight: 700;
-  box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+  box-shadow: 0 3px 10px rgba(48, 40, 50, 0.14);
 }
 
 /* ── Right Side ── */
@@ -119,6 +140,10 @@
   padding: 8px 18px;
   min-height: 36px;
   font-size: 13px;
+  border: 1px solid rgba(48, 40, 50, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--brand-ink);
+  box-shadow: none;
 }
 
 .user-menu-wrapper { position: relative; }
@@ -129,7 +154,7 @@
 .user-avatar {
   width: 34px; height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #7C3AED, #EC4899);
+  background: linear-gradient(135deg, var(--brand-rose), #B87D75);
   color: white;
   font-weight: 800; font-size: 14px;
   display: flex; align-items: center; justify-content: center;
@@ -169,9 +194,9 @@
   display: none;
   width: 38px; height: 38px;
   border-radius: 10px;
-  border: 1.5px solid var(--purple-200);
-  background: var(--purple-50);
-  color: var(--purple-700);
+  border: 1.5px solid var(--brand-border);
+  background: var(--brand-page);
+  color: var(--brand-rose);
   align-items: center;
   justify-content: center;
 }
@@ -189,17 +214,29 @@
   .mobile-menu-toggle { display: flex; }
   .mobile-drawer {
     display: block;
-    background: white;
+    background: var(--brand-card);
     border-top: 1px solid var(--gray-200);
     padding: 14px 16px 18px;
-    box-shadow: 0 12px 24px rgba(26, 18, 56, 0.12);
+    box-shadow: 0 12px 24px rgba(48, 40, 50, 0.12);
   }
-  .navbar-home .mobile-drawer {
+  .navbar-home .mobile-drawer,
+  .navbar-learn .mobile-drawer {
     margin: 0 12px;
-    border: 1px solid rgba(167, 139, 250, 0.2);
+    border: 1px solid var(--brand-border);
     border-radius: 0 0 16px 16px;
     background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(12px);
+  }
+  .navbar-learn .mobile-drawer {
+    border-color: var(--brand-border);
+  }
+  .navbar-learn .mobile-drawer-link.active {
+    border-color: var(--brand-rose-muted);
+    background: var(--brand-wash);
+    color: var(--brand-ink);
+  }
+  .navbar-learn .mobile-drawer-icon {
+    color: var(--brand-rose-muted);
   }
   .mobile-drawer-links {
     display: grid;
@@ -221,11 +258,11 @@
     text-align: left;
   }
   .mobile-drawer-link.active {
-    background: var(--purple-100);
-    border-color: var(--purple-400);
-    color: var(--purple-700);
+    background: var(--brand-wash);
+    border-color: var(--brand-rose-muted);
+    color: var(--brand-ink);
   }
-  .mobile-drawer-icon { color: var(--purple-600); display: flex; }
+  .mobile-drawer-icon { color: var(--brand-rose-muted); display: flex; }
   .mobile-lock-pill { margin-left: auto; font-size: 11px; }
   .mobile-auth-row { display: flex; gap: 10px; }
 }
@@ -235,8 +272,12 @@
   .navbar-signin-btn { display: none; }
   .navbar-home {
     margin-bottom: 0;
-    border-bottom: 1px solid rgba(167, 139, 250, 0.16);
-    background: linear-gradient(110deg, #F3E5E0 0%, #F6ECE8 55%, #E8ECEB 100%);
+    border-bottom: 1px solid var(--brand-border);
+    background: linear-gradient(110deg, var(--brand-blush) 0%, var(--brand-pink) 55%, var(--brand-sage) 100%);
+  }
+  .navbar-learn {
+    border-bottom: 1px solid var(--brand-border);
+    background: linear-gradient(110deg, var(--brand-blush) 0%, var(--brand-pink) 55%, var(--brand-sage) 100%);
   }
 
   .mobile-bottom-nav {
@@ -247,10 +288,10 @@
     left: 0;
     right: 0;
     z-index: 250;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(252, 251, 249, 0.96);
     backdrop-filter: blur(12px);
-    border-top: 1px solid var(--purple-200);
-    box-shadow: 0 -4px 16px rgba(109, 40, 217, 0.08);
+    border-top: 1px solid var(--brand-border);
+    box-shadow: 0 -4px 16px rgba(48, 40, 50, 0.08);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
   .mobile-bottom-item {
@@ -267,7 +308,7 @@
     font-weight: 700;
   }
   .mobile-bottom-item.active {
-    color: var(--purple-600);
+    color: var(--brand-rose);
   }
 }
 

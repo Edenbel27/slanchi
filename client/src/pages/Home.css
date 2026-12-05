@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #F8F6F3;
+  background: var(--brand-page);
 }
 
 .home-hero {
@@ -14,7 +14,7 @@
   min-height: 100vh;
   padding: 38px clamp(24px, 7vw, 96px);
   overflow: hidden;
-  background: linear-gradient(110deg, #F3E5E0 0%, #F6ECE8 55%, #E8ECEB 100%);
+  background: linear-gradient(110deg, var(--brand-blush) 0%, var(--brand-pink) 55%, var(--brand-sage) 100%);
 }
 
 .home-hero-content {
@@ -27,7 +27,7 @@
 
 .home-hero-title {
   margin-bottom: 16px;
-  color: #302832;
+  color: var(--brand-ink);
   font-family: 'Playfair Display', 'Noto Sans Ethiopic', Georgia, serif;
   font-size: clamp(42px, 5.2vw, 64px);
   font-weight: 600;
@@ -37,7 +37,7 @@
 
 .home-hero-tagline {
   margin-bottom: 12px;
-  color: #674F58;
+  color: var(--brand-rose);
   font-size: 19px;
   font-weight: 700;
 }
@@ -45,7 +45,7 @@
 .home-hero-desc {
   max-width: 440px;
   margin-bottom: 24px;
-  color: #625B5D;
+  color: var(--brand-text);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -64,7 +64,7 @@
   padding: 13px 20px;
   border: 0;
   border-radius: 6px;
-  background: #302832;
+  background: var(--brand-ink);
   color: white;
   font-size: 14px;
   font-weight: 700;
@@ -73,11 +73,11 @@
 
 .home-explore-btn:hover {
   transform: translateY(-2px);
-  background: #4B3B48;
+  background: var(--brand-ink-hover);
 }
 
 .home-explore-btn:focus-visible {
-  outline: 3px solid #7C3AED;
+  outline: 3px solid var(--brand-focus);
   outline-offset: 3px;
 }
 
