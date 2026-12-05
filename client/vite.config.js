@@ -21,7 +21,7 @@ export default defineConfig({
 
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'https://slanchi-4.onrender.com',
         changeOrigin: true,
       }
     }
