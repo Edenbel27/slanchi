@@ -1,26 +1,32 @@
-.gh-hero .hero-content { max-width: 52%; }
+.gh-hero {
+  min-height: 300px;
+  padding: 30px 34px;
+}
+.gh-hero .hero-content { max-width: 50%; }
 .gh-hero .hero-title { color: var(--brand-ink, var(--purple-900)); }
 .gh-professional-portraits {
   position: absolute;
   z-index: 1;
-  top: 16px;
-  right: 18px;
-  bottom: 16px;
+  top: 20px;
+  right: 22px;
+  bottom: 20px;
   display: grid;
-  width: 43%;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 10px;
+  width: 45%;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
 .gh-professional-portraits img {
   width: 100%;
   height: 100%;
   min-height: 0;
   object-fit: cover;
-  border-radius: 20px;
-  filter: saturate(0.82);
+  border: 4px solid rgba(255, 255, 255, 0.8);
+  border-radius: 22px;
+  box-shadow: 0 12px 28px rgba(81, 57, 61, 0.14);
+  filter: saturate(0.88);
 }
-.gh-professional-portraits img:first-child { object-position: center 28%; }
-.gh-professional-portraits img:nth-child(2) { object-position: 68% center; }
+.gh-professional-portraits img:first-child { object-position: center 25%; }
+.gh-professional-portraits img:nth-child(2) { object-position: 78% center; }
 
 .gh-emergency-banner {
   background: #FFFBEB;
@@ -307,14 +313,16 @@
 }
 @media (max-width: 768px) {
   .gh-three-col, .gh-bottom-row, .gh-services-grid { grid-template-columns: 1fr; }
+  .gh-hero { min-height: 0; padding: 22px 18px; }
   .gh-hero .hero-content { max-width: 100%; }
   .gh-professional-portraits {
     position: relative;
     inset: auto;
     width: 100%;
-    height: 150px;
-    margin-top: 14px;
-    grid-template-columns: 1fr 1.15fr;
+    height: clamp(165px, 48vw, 210px);
+    margin-top: 18px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
   .gh-directory-heading { flex-direction: column; align-items: stretch; gap: 12px; }
   .gh-directory-count { max-width: none; }
