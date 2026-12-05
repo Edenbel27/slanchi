@@ -19,8 +19,17 @@ const CATEGORIES = [
   { value: 'Others', key: 'others', icon: '✨' },
 ];
 
+const CATEGORY_KEY_MAP = {
+  'All Posts': 'allPosts',
+  'Relationships': 'relationships',
+  'Mental Health': 'mentalHealth',
+  'Life & School': 'lifeSchool',
+  'Safety': 'safety',
+  'Others': 'others',
+};
+
 export default function HerVoice() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('All Posts');
@@ -80,11 +89,11 @@ export default function HerVoice() {
 
   useEffect(() => {
     fetchStories(activeCategory, page);
-  }, [activeCategory, page]);
+  }, [activeCategory, page, lang]);
 
   useEffect(() => {
     fetchModLog();
-  }, []);
+  }, [lang]);
 
   function showNotice(msg) {
     setToast(msg);
@@ -146,7 +155,7 @@ export default function HerVoice() {
     } catch (err) {
       setCommentFeedback({
         status: 'error',
-        moderationNote: err.response?.data?.error?.message || 'Could not post comment.',
+        moderationNote: err.response?.data?.error?.message || t('commentErrorMsg'),
       });
     } finally {
       setSubmittingComment(false);
@@ -165,7 +174,7 @@ export default function HerVoice() {
       setPage(1);
       fetchStories('All Posts', 1);
     } catch (err) {
-      setShareError(err.response?.data?.error?.message || 'Could not submit story.');
+      setShareError(err.response?.data?.error?.message || t('storyErrorMsg'));
     } finally { setShareLoading(false); }
   }
 
@@ -176,7 +185,7 @@ export default function HerVoice() {
       });
       setSelectedStory(prev => ({ ...prev, commentsEnabled: res.data.data.commentsEnabled }));
       setStories(prev => prev.map(s => (s.storyId === story.storyId ? { ...s, commentsEnabled: res.data.data.commentsEnabled } : s)));
-      showNotice(res.data.data.commentsEnabled ? 'Comments enabled.' : 'Comments disabled.');
+      showNotice(res.data.data.commentsEnabled ? t('commentsEnabledMsg') : t('commentsDisabledMsg'));
     } catch {}
   }
 
@@ -185,7 +194,7 @@ export default function HerVoice() {
       await api.delete(`/hervoice/stories/${storyId}`);
       setSelectedStory(null);
       fetchStories(activeCategory, page);
-      showNotice('Your story was deleted.');
+      showNotice(t('storyDeletedMsg'));
     } catch {}
   }
 
@@ -212,7 +221,7 @@ export default function HerVoice() {
       sidebar={
         <Sidebar
           title={t('hvTitle')}
-          subtitle="Share. Connect. Thrive."
+          subtitle={t('hvSidebarSub')}
           links={SIDEBAR_LINKS}
           onSelect={handleSidebarAction}
           bottomNote={t('notAloneCta')}
@@ -234,7 +243,7 @@ export default function HerVoice() {
             <ReadAloudButton text={`${t('hvTitle')}. ${t('hvDesc')}`} />
           </div>
         </div>
-        <span className="hero-handwritten-tag">Speak freely. You're heard. ♥</span>
+        <span className="hero-handwritten-tag">{t('hvTagline')}</span>
         <img
           src="/images/hervoice-hero.jpg"
           alt="Woman resting peacefully in warm light"
@@ -245,7 +254,7 @@ export default function HerVoice() {
       {/* Synthetic Demonstration Banner (SRS NFR-3.2) */}
       <div className="synthetic-banner">
         <span>🛡️</span>
-        <span>All pre-loaded stories & moderation samples are synthetic demonstrations. Choosing "Anonymous" hides your name publicly (SRS FR-0.5).</span>
+        <span>{t('hvSyntheticBanner')}</span>
       </div>
 
       {/* Compose box */}
@@ -281,7 +290,7 @@ export default function HerVoice() {
             <div className="spinner" />
           ) : stories.length === 0 ? (
             <div className="card" style={{ padding: 28, textAlign: 'center', color: 'var(--gray-500)' }}>
-              No stories in this category yet. Be the first to share safely.
+              {t('noStoriesYet')}
             </div>
           ) : (
             <div className="hv-posts-grid">
@@ -298,13 +307,13 @@ export default function HerVoice() {
                         <div className="hv-avatar">{story.authorDisplay[0]}</div>
                         <div>
                           <div className="hv-post-author">{story.authorDisplay}</div>
-                          <div className="hv-post-time">{formatTime(story.publishedAt)}</div>
+                          <div className="hv-post-time">{formatTime(story.publishedAt, t)}</div>
                         </div>
                       </div>
                       <button
                         type="button"
                         className="hv-more-btn"
-                        title="Report story"
+                        title={t('reportStory')}
                         onClick={(e) => { e.stopPropagation(); handleReportStory(story.storyId); }}
                       >
                         <Flag size={14} />
@@ -315,8 +324,8 @@ export default function HerVoice() {
                     <p className="hv-post-body">{story.excerpt}</p>
 
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-                      {story.isSynthetic && <span className="badge badge-sample">Synthetic Demo</span>}
-                      <span className="badge badge-purple">{story.category}</span>
+                      {story.isSynthetic && <span className="badge badge-sample">{t('syntheticDemo')}</span>}
+                      <span className="badge badge-purple">{t(CATEGORY_KEY_MAP[story.category] || 'others')}</span>
                     </div>
 
                     <div className="hv-post-actions" onClick={e => e.stopPropagation()}>
@@ -334,7 +343,7 @@ export default function HerVoice() {
                       </button>
                       <button type="button" className="hv-action-btn" onClick={() => openStoryReader(story.storyId)}>
                         <Share2 size={15} />
-                        <span>Read & Reply</span>
+                        <span>{t('readAndReply')}</span>
                       </button>
                       <ReadAloudButton compact text={`${story.title}. ${story.body || story.excerpt}`} />
                     </div>
@@ -396,7 +405,7 @@ export default function HerVoice() {
                 <span>{t('aiShieldTitle')}</span>
               </div>
               <button type="button" className="btn-ghost" onClick={() => setShowModPanel(s => !s)}>
-                {showModPanel ? 'Hide' : 'Show'}
+                {showModPanel ? t('hide') : t('show')}
               </button>
             </div>
             <p style={{ fontSize: 13, color: 'var(--gray-700)', marginBottom: 12 }}>
@@ -408,9 +417,9 @@ export default function HerVoice() {
                   <div key={log.id} className={`hv-mod-row ${log.status}`}>
                     <div className="hv-mod-badge-row">
                       <span className={`badge ${log.status === 'approved' ? 'badge-green' : log.status === 'blocked' ? 'badge-red' : 'badge-yellow'}`}>
-                        {log.status === 'approved' ? '✅ Published (Supportive)' : log.status === 'blocked' ? '🛡️ Blocked by AI' : '⏳ Held for Review'}
+                        {log.status === 'approved' ? t('modPublished') : log.status === 'blocked' ? t('modBlocked') : t('modHeld')}
                       </span>
-                      <span className="hv-mod-cat">{log.category}</span>
+                      <span className="hv-mod-cat">{log.categoryLabel || log.category}</span>
                     </div>
                     <div className="hv-mod-preview">"{log.preview}"</div>
                     <div className="hv-mod-reason">{log.reason}</div>
@@ -462,7 +471,7 @@ export default function HerVoice() {
               <div>
                 <h2 style={{ marginBottom: 4 }}>{selectedStory.title}</h2>
                 <div style={{ fontSize: 12.5, color: 'var(--gray-500)' }}>
-                  By <strong>{selectedStory.authorDisplay}</strong> · {formatTime(selectedStory.publishedAt)}
+                  {t('byAuthor', { author: selectedStory.authorDisplay })} · {formatTime(selectedStory.publishedAt, t)}
                 </div>
               </div>
               <button className="modal-close" onClick={() => setSelectedStory(null)}><X size={18} /></button>
@@ -474,10 +483,10 @@ export default function HerVoice() {
                 <>
                   <button type="button" className="btn-secondary" style={{ padding: '6px 12px', fontSize: 12 }} onClick={() => handleToggleComments(selectedStory)}>
                     {selectedStory.commentsEnabled ? <Lock size={13} /> : <Unlock size={13} />}
-                    <span>{selectedStory.commentsEnabled ? 'Disable Comments' : 'Enable Comments'}</span>
+                    <span>{selectedStory.commentsEnabled ? t('disableComments') : t('enableComments')}</span>
                   </button>
                   <button type="button" className="btn-ghost" style={{ color: 'var(--error)' }} onClick={() => handleDeleteStory(selectedStory.storyId)}>
-                    <Trash2 size={14} /> Delete
+                    <Trash2 size={14} /> {t('deleteBtn')}
                   </button>
                 </>
               )}
@@ -490,12 +499,12 @@ export default function HerVoice() {
             {/* Comments list */}
             <div className="hv-modal-comments">
               <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--purple-900)', marginBottom: 10 }}>
-                Supportive Replies ({storyComments.length})
+                {t('supportiveReplies', { count: storyComments.length })}
               </h3>
 
               {storyComments.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--gray-500)', marginBottom: 12 }}>
-                  No replies yet. Be the first to answer kindly.
+                  {t('noRepliesYet')}
                 </p>
               ) : (
                 <div className="hv-comments-stack">
@@ -503,7 +512,7 @@ export default function HerVoice() {
                     <div key={c.commentId} className="hv-comment-item">
                       <div className="hv-comment-top">
                         <strong>{c.authorDisplay}</strong>
-                        <span className="badge badge-green">✓ AI Verified Supportive</span>
+                        <span className="badge badge-green">{t('aiVerifiedSupportive')}</span>
                       </div>
                       <p>{c.body}</p>
                     </div>
@@ -517,7 +526,7 @@ export default function HerVoice() {
                     <button
                       type="button"
                       className="hv-demo-pill supportive"
-                      onClick={() => handleModalComment('I believe you. You are not alone, and it was never your fault.')}
+                      onClick={() => handleModalComment(t('demoSupportivePayload'))}
                       disabled={submittingComment}
                     >
                       ✨ {t('trySupportiveDemo')}
@@ -525,7 +534,7 @@ export default function HerVoice() {
                     <button
                       type="button"
                       className="hv-demo-pill harmful"
-                      onClick={() => handleModalComment('Why are you lying? You deserved it, delete this.')}
+                      onClick={() => handleModalComment(t('demoHarassPayload'))}
                       disabled={submittingComment}
                     >
                       🛡️ {t('tryHarassDemo')}
@@ -553,10 +562,10 @@ export default function HerVoice() {
                       <div>
                         <strong>
                           {commentFeedback.status === 'blocked'
-                            ? 'AI Safety Shield Blocked Harassment'
+                            ? t('modBlockedHeading')
                             : commentFeedback.status === 'approved'
-                            ? 'Published Safely'
-                            : 'Held for Review'}
+                            ? t('modApprovedHeading')
+                            : t('modHeldHeading')}
                         </strong>
                         <div>{commentFeedback.moderationNote}</div>
                       </div>
@@ -597,29 +606,29 @@ export default function HerVoice() {
                     if (id) openStoryReader(id);
                   }}
                 >
-                  View Story & Comments
+                  {t('viewStoryComments')}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleShareSubmit}>
-                <div className="synthetic-banner">⚠️ Prototype demonstration — please use synthetic/fictional examples only</div>
+                <div className="synthetic-banner">{t('hvModalBanner')}</div>
                 <div className="form-group">
                   <label className="form-label">{t('storyTitle')}</label>
                   <input
-                    placeholder="Give your story a title"
+                    placeholder={t('storyTitlePlaceholder')}
                     value={shareForm.title}
                     onChange={e => setShareForm(f => ({ ...f, title: e.target.value }))}
                     required
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Category</label>
+                  <label className="form-label">{t('categoryLabel')}</label>
                   <select
                     value={shareForm.category}
                     onChange={e => setShareForm(f => ({ ...f, category: e.target.value }))}
                   >
                     {CATEGORIES.filter(c => c.value !== 'All Posts').map(c => (
-                      <option key={c.value} value={c.value}>{c.value}</option>
+                      <option key={c.value} value={c.value}>{t(c.key)}</option>
                     ))}
                   </select>
                 </div>
@@ -627,7 +636,7 @@ export default function HerVoice() {
                   <label className="form-label">{t('storyBody')}</label>
                   <textarea
                     rows={4}
-                    placeholder="Share freely…"
+                    placeholder={t('shareFreelyPlaceholder')}
                     value={shareForm.body}
                     onChange={e => setShareForm(f => ({ ...f, body: e.target.value }))}
                     required
@@ -656,7 +665,7 @@ export default function HerVoice() {
                   </div>
                 </div>
                 <div className="disclaimer-box" style={{ marginBottom: 14 }}>
-                  Choosing "Anonymous" hides your name from other users. Your account remains associated with this story in our system (SRS FR-0.5).
+                  {t('anonymousNotice')}
                 </div>
                 {shareError && <div className="form-error" style={{ marginBottom: 12 }}>{shareError}</div>}
                 <button type="submit" className="btn-primary" style={{ width: '100%', padding: 13 }} disabled={shareLoading}>
@@ -671,13 +680,13 @@ export default function HerVoice() {
   );
 }
 
-function formatTime(iso) {
+function formatTime(iso, t) {
   if (!iso) return '';
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
   const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${Math.max(1, mins)}m ago`;
+  if (mins < 60) return t('timeMinsAgo', { n: Math.max(1, mins) });
   const h = Math.floor(mins / 60);
-  if (h < 24) return `${h} hour${h !== 1 ? 's' : ''} ago`;
+  if (h < 24) return t('timeHoursAgo', { n: h });
   const d = Math.floor(h / 24);
-  return `${d} day${d !== 1 ? 's' : ''} ago`;
+  return t('timeDaysAgo', { n: d });
 }

@@ -60,6 +60,7 @@ router.post('/plan', (req, res) => {
 
 // POST /safety-toolkit/report
 router.post('/report', (req, res) => {
+  const lang = getLang(req);
   const { category, details, anonymous } = req.body;
   if (!details || !details.trim()) {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Please provide brief details.' } });
@@ -73,10 +74,16 @@ router.post('/report', (req, res) => {
     createdAt: new Date().toISOString(),
   };
   abuseReports.unshift(report);
+  const notices = {
+    en: 'Prototype confirmation: In an emergency, please contact local emergency services or a trusted health facility directly — Slanchi does not provide emergency response.',
+    am: 'የፕሮቶታይፕ ማረጋገጫ፡ በአስቸኳይ ጊዜ እባክዎ የአካባቢ አስቸኳይ አገልግሎቶችን ወይም የቅርብ ጤና ጣቢያን በቀጥታ ያነጋግሩ — Slanchi የአስቸኳይ ጊዜ ምላሽ አይሰጥም።',
+    so: 'Xaqiijinta tijaabada: Xaalad degdeg ah, fadlan si toos ah ula xiriir adeegyada degdegga ah ama xarunta caafimaadka — Slanchi ma bixiso gurmad degdeg ah.',
+    om: 'Mirkaneessa yaalii: Yeroo balaa tasaa, maaloo kallattiin tajaajila ariifataa naannoo ykn buufata fayyaa qunnami — Slanchi deebii balaa tasaa hin kennu.',
+  };
   res.status(201).json({
     data: {
       ...report,
-      notice: 'Prototype confirmation: In an emergency, please contact local emergency services or a trusted health facility directly — Slanchi does not provide emergency response.',
+      notice: notices[lang] || notices.en,
     },
     error: null,
   });

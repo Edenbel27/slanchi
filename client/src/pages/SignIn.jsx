@@ -23,7 +23,7 @@ export default function SignIn() {
       await login(form.email, form.password);
       navigate(redirect);
     } catch (err) {
-      setError(err.response?.data?.error?.message || 'Sign in failed. Please try again.');
+      setError(err.response?.data?.error?.message || t('signInFailed'));
     } finally {
       setLoading(false);
     }
@@ -64,7 +64,7 @@ export default function SignIn() {
             {loading ? '…' : t('signIn')}
           </button>
         </form>
-        <div className="auth-divider">or</div>
+        <div className="auth-divider">{t('orWord')}</div>
         <Link to="/register" state={{ from: redirect }} className="btn-secondary auth-alt-btn">{t('createAccount')}</Link>
         <p className="auth-no-account">
           <Link to="/learn">{t('continueWithoutAccount')}</Link>

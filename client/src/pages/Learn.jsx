@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, Play, FileText, CheckSquare, HelpCircle, X, Volume2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Play, FileText, CheckSquare, HelpCircle, X } from 'lucide-react';
 import api from '../services/api';
 import Sidebar from '../components/layout/Sidebar';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
+import DailyTipCard from '../components/ui/DailyTipCard';
 import { useLang } from '../context/LanguageContext';
 import './Learn.css';
 
@@ -18,15 +19,16 @@ export default function Learn() {
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [showFaqs, setShowFaqs] = useState(false);
+  const [showAllBlogs, setShowAllBlogs] = useState(false);
   const { t, lang } = useLang();
 
   const SIDEBAR_LINKS = [
     { label: t('whatIsGbv'), path: '/learn', icon: '🛡️' },
-    { label: 'Healthy Relationships', path: '/learn/topics/topic_002', icon: '💜' },
-    { label: 'Boundaries & Consent', path: '/learn/topics/topic_003', icon: '🔒' },
-    { label: 'Mental Health', path: '/learn/topics/topic_004', icon: '🧠' },
-    { label: 'Self-Care & Rights', path: '/learn/topics/topic_005', icon: '🌸' },
-    { label: 'GBV Basics', path: '/learn/topics/topic_001', icon: '📚' },
+    { label: t('topicHealthyRel'), path: '/learn/topics/topic_002', icon: '💜' },
+    { label: t('topicBoundariesConsent'), path: '/learn/topics/topic_003', icon: '🔒' },
+    { label: t('mentalHealth'), path: '/learn/topics/topic_004', icon: '🧠' },
+    { label: t('topicSelfCareRights'), path: '/learn/topics/topic_005', icon: '🌸' },
+    { label: t('topicGbvBasics'), path: '/learn/topics/topic_001', icon: '📚' },
   ];
 
   useEffect(() => {
@@ -60,8 +62,8 @@ export default function Learn() {
         />
       }
     >
-      {/* Hero */}
-      <div className="hero-banner">
+      <div className="learn-top-row">
+        <div className="hero-banner learn-hero-banner">
         <div className="hero-content">
           <h1 className="hero-title">{t('learnHeroTitle')}</h1>
           <p className="hero-subtitle">{t('learnHeroTagline')}</p>
@@ -75,12 +77,77 @@ export default function Learn() {
             />
           </div>
         </div>
-        <img
-          src="/images/home-woman.jpg"
-          alt="Empowered woman"
-          className="hero-banner-photo"
-        />
+        </div>
+        <DailyTipCard illustration="/images/daily-tip-girl.svg" className="learn-daily-tip" />
       </div>
+
+      {/* Blog posts appear before the video resources */}
+      <section className="learn-resource-section">
+        <div className="section-header">
+          <div className="section-title"><FileText size={18} /> {t('latestBlogPosts')}</div>
+          {blogPosts.length > 5 && (
+            <button type="button" className="btn-ghost" onClick={() => setShowAllBlogs(showingAll => !showingAll)}>
+              {showAllBlogs ? t('showLess') : t('seeAll')} <ArrowRight size={13} />
+            </button>
+          )}
+        </div>
+        {loading ? (
+          <div className="spinner" />
+        ) : (
+          <div className="blog-list">
+            {(showAllBlogs ? blogPosts : blogPosts.slice(0, 5)).map(post => (
+              <button
+                key={post.postId}
+                type="button"
+                className="blog-card card clickable"
+                onClick={() => setSelectedBlog(post)}
+              >
+                <div className="blog-card-top">
+                  <div className="blog-thumb" aria-hidden="true">📖</div>
+                  <div className="blog-title">{post.title}</div>
+                </div>
+                <p className="blog-excerpt">{post.excerpt}</p>
+                <div className="blog-meta-row">
+                  <span className="blog-author">{post.author}</span>
+                  <span className="blog-date">📅 {post.publishedAt} · {post.readTime}</span>
+                  {post.isSynthetic && <span className="badge badge-sample">{t('sampleLabel')}</span>}
+                </div>
+                <span className="blog-read-more">{t('readArticle')} <ArrowRight size={14} /></span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="learn-resource-section learn-video-section">
+        <div className="section-header">
+          <div className="section-title"><Play size={18} /> {t('shortVideos')}</div>
+        </div>
+        {loading ? (
+          <div className="spinner" />
+        ) : (
+          <div className="video-list">
+            {videos.map(v => (
+              <button
+                key={v.videoId}
+                type="button"
+                className="video-card card clickable"
+                onClick={() => setSelectedVideo(v)}
+                style={{ textAlign: 'left', width: '100%' }}
+              >
+                <div className="video-thumb">
+                  <div className="play-btn">▶</div>
+                  <span className="video-duration">{v.duration}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <div className="video-title">{v.title}</div>
+                  {v.isSynthetic && <span className="badge badge-sample">{t('sampleLabel')}</span>}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Topic detail lessons list if a topic is selected */}
       {activeTopic && (
@@ -101,46 +168,13 @@ export default function Learn() {
                   <div className="learn-lesson-title">{lesson.title}</div>
                   <div className="learn-lesson-excerpt">{lesson.excerpt}</div>
                 </div>
-                {lesson.hasScenario && <span className="badge badge-purple">Interactive Scenario</span>}
+                {lesson.hasScenario && <span className="badge badge-purple">{t('interactiveScenario')}</span>}
                 <ArrowRight size={16} color="var(--purple-600)" />
               </Link>
             ))}
           </div>
         </div>
       )}
-
-      {/* Quick info row with user-provided GBV illustration (photo_2) */}
-      <div className="learn-quick-row">
-        <div className="card learn-quick-card">
-          <img
-            src="/images/learn-gbv.jpg"
-            alt="Understanding GBV and control"
-            className="learn-quick-illustration"
-          />
-          <div>
-            <div className="learn-quick-title">{t('whatIsGbv')}</div>
-            <p className="learn-quick-desc">{t('gbvDesc')}</p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <Link to="/learn/lessons/lesson_001" className="btn-ghost" style={{ padding: '6px 0' }}>
-                {t('learnMore')} <ArrowRight size={14} />
-              </Link>
-              <ReadAloudButton compact text={`${t('whatIsGbv')}. ${t('gbvDesc')}`} />
-            </div>
-          </div>
-        </div>
-        <div className="card learn-quick-card">
-          <span className="learn-quick-icon">▶️</span>
-          <div>
-            <div className="learn-quick-title">{t('letsLearn')}</div>
-            <p className="learn-quick-desc">{t('letsLearnDesc')}</p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <Link to="/learn/lessons/lesson_001" className="btn-primary" style={{ padding: '8px 16px', fontSize: 13 }}>
-                {t('startLearning')} <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Topic cards */}
       <div className="section-header">
@@ -162,69 +196,6 @@ export default function Learn() {
           ))}
         </div>
       )}
-
-      {/* Blog by Professionals (with Read Aloud!) + Short Videos */}
-      <div className="learn-two-col">
-        <div>
-          <div className="section-header">
-            <div className="section-title"><FileText size={18} /> {t('latestBlogPosts')}</div>
-            <button type="button" className="btn-ghost" onClick={() => blogPosts[0] && setSelectedBlog(blogPosts[0])}>
-              {t('viewAll')} <ArrowRight size={13} />
-            </button>
-          </div>
-          <div className="blog-list">
-            {blogPosts.map(post => (
-              <div
-                key={post.postId}
-                className="blog-card card clickable"
-                onClick={() => setSelectedBlog(post)}
-              >
-                <div className="blog-thumb">📖</div>
-                <div style={{ flex: 1 }}>
-                  <div className="blog-title">{post.title}</div>
-                  <div className="blog-author">{post.author}</div>
-                  <div className="blog-meta-row">
-                    <span className="blog-date">📅 {post.publishedAt} · {post.readTime}</span>
-                    {post.isSynthetic && <span className="badge badge-sample">{t('sampleLabel')}</span>}
-                  </div>
-                </div>
-                <button type="button" className="btn-secondary blog-listen-pill">
-                  <Volume2 size={14} /> {t('readArticle')}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <div className="section-header">
-            <div className="section-title"><Play size={18} /> {t('shortVideos')}</div>
-            <button type="button" className="btn-ghost" onClick={() => videos[0] && setSelectedVideo(videos[0])}>
-              {t('viewAll')} <ArrowRight size={13} />
-            </button>
-          </div>
-          <div className="video-list">
-            {videos.map(v => (
-              <button
-                key={v.videoId}
-                type="button"
-                className="video-card card clickable"
-                onClick={() => setSelectedVideo(v)}
-                style={{ textAlign: 'left', width: '100%' }}
-              >
-                <div className="video-thumb">
-                  <div className="play-btn">▶</div>
-                  <span className="video-duration">{v.duration}</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <div className="video-title">{v.title}</div>
-                  {v.isSynthetic && <span className="badge badge-sample">{t('sampleLabel')}</span>}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Quick Scenario Check CTA */}
       <div className="card learn-test-cta">
@@ -295,7 +266,7 @@ export default function Learn() {
             <div className="video-modal-stage">
               <div style={{ fontSize: 44, marginBottom: 8 }}>🎬</div>
               <p style={{ fontWeight: 700, color: 'var(--purple-900)', marginBottom: 6 }}>
-                Prototype Audio-Visual Explainer ({selectedVideo.duration})
+                {t('prototypeExplainer')} ({selectedVideo.duration})
               </p>
               <p style={{ fontSize: 14, color: 'var(--gray-700)', maxWidth: 400, margin: '0 auto 14px' }}>
                 {selectedVideo.summary}
@@ -316,15 +287,15 @@ export default function Learn() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div className="card" style={{ padding: 14 }}>
-                <strong>Do I need an account to learn?</strong>
+                <strong>{t('learnFaq1Q')}</strong>
                 <p style={{ fontSize: 13.5, color: 'var(--gray-700)', marginTop: 4 }}>
-                  No! Learn is completely open without creating an account or signing in (SRS FR-0.3).
+                  {t('learnFaq1A')}
                 </p>
               </div>
               <div className="card" style={{ padding: 14 }}>
-                <strong>Can Slanchi read articles aloud to me?</strong>
+                <strong>{t('learnFaq2Q')}</strong>
                 <p style={{ fontSize: 13.5, color: 'var(--gray-700)', marginTop: 4 }}>
-                  Yes. Tap the Listen button on lessons, professional blog posts, reflection questions, and safety guides.
+                  {t('learnFaq2A')}
                 </p>
               </div>
             </div>

@@ -1,5 +1,5 @@
 const express = require('express');
-const { stories, comments, moderationLog, users } = require('../data/store');
+const { stories, comments, moderationLog, users, pickLang } = require('../data/store');
 const store = require('../data/store');
 const authMiddleware = require('../middleware/auth');
 const { moderateCommentWithAI } = require('../services/aiService');
@@ -7,8 +7,44 @@ const { moderateCommentWithAI } = require('../services/aiService');
 const router = express.Router();
 router.use(authMiddleware);
 
+function getLang(req) {
+  return req.query.lang || req.headers['accept-language']?.split(',')[0]?.slice(0, 2) || 'en';
+}
+
+const ANON_LABELS = { en: 'Anonymous', am: 'ያለ ስም', so: 'Qarsoodi', om: 'Dhokataa' };
+const MEMBER_LABELS = { en: 'Slanchi Member', am: 'የSlanchi አባል', so: 'Xubin Slanchi', om: 'Miseensa Slanchi' };
+const SUPPORTER_LABELS = { en: 'Community Supporter', am: 'የማህበረሰብ ደጋፊ', so: 'Taageere Bulsho', om: 'Deeggaraa Hawaasaa' };
+
+function localizeStory(s, lang, userId) {
+  return {
+    storyId: s.storyId,
+    title: pickLang(s.title, lang),
+    category: s.category || 'Others',
+    excerpt: pickLang(s.excerpt, lang),
+    body: pickLang(s.body, lang),
+    authorDisplay: pickLang(s.authorDisplay, lang),
+    isOwnStory: s.authorUserId === userId,
+    commentsEnabled: s.commentsEnabled,
+    likes: s.likes || 0,
+    likedByMe: Array.isArray(s.likedBy) ? s.likedBy.includes(userId) : false,
+    commentCount: comments.filter(c => c.storyId === s.storyId && c.status === 'approved').length,
+    publishedAt: s.publishedAt,
+    isSynthetic: s.isSynthetic,
+  };
+}
+
+function localizeComment(c, lang) {
+  return {
+    ...c,
+    body: pickLang(c.body, lang),
+    authorDisplay: pickLang(c.authorDisplay, lang),
+    moderationReason: pickLang(c.moderationReason, lang),
+  };
+}
+
 // GET /hervoice/stories
 router.get('/stories', (req, res) => {
+  const lang = getLang(req);
   const page = parseInt(req.query.page) || 1;
   const limit = Math.min(parseInt(req.query.limit) || 10, 50);
   const category = req.query.category;
@@ -19,21 +55,7 @@ router.get('/stories', (req, res) => {
   }
 
   const start = (page - 1) * limit;
-  const paginated = filtered.slice(start, start + limit).map(s => ({
-    storyId: s.storyId,
-    title: s.title,
-    category: s.category || 'Others',
-    excerpt: s.excerpt,
-    body: s.body,
-    authorDisplay: s.authorDisplay,
-    isOwnStory: s.authorUserId === req.user.userId,
-    commentsEnabled: s.commentsEnabled,
-    likes: s.likes || 0,
-    likedByMe: Array.isArray(s.likedBy) ? s.likedBy.includes(req.user.userId) : false,
-    commentCount: comments.filter(c => c.storyId === s.storyId && c.status === 'approved').length,
-    publishedAt: s.publishedAt,
-    isSynthetic: s.isSynthetic,
-  }));
+  const paginated = filtered.slice(start, start + limit).map(s => localizeStory(s, lang, req.user.userId));
 
   res.json({
     data: {
@@ -46,17 +68,18 @@ router.get('/stories', (req, res) => {
 
 // GET /hervoice/stories/:storyId
 router.get('/stories/:storyId', (req, res) => {
+  const lang = getLang(req);
   const story = stories.find(s => s.storyId === req.params.storyId);
   if (!story) return res.status(404).json({ data: null, error: { code: 'NOT_FOUND', message: 'Story not found.' } });
-  const storyComments = comments.filter(c => c.storyId === story.storyId && c.status === 'approved');
+  const storyComments = comments
+    .filter(c => c.storyId === story.storyId && c.status === 'approved')
+    .map(c => localizeComment(c, lang));
   const blockedCount = comments.filter(c => c.storyId === story.storyId && c.status === 'blocked').length;
   const reviewCount = comments.filter(c => c.storyId === story.storyId && c.status === 'pending_review').length;
 
   res.json({
     data: {
-      ...story,
-      isOwnStory: story.authorUserId === req.user.userId,
-      likedByMe: Array.isArray(story.likedBy) ? story.likedBy.includes(req.user.userId) : false,
+      ...localizeStory(story, lang, req.user.userId),
       comments: storyComments,
       moderationSummary: { approvedCount: storyComments.length, blockedCount, reviewCount },
     },
@@ -66,6 +89,7 @@ router.get('/stories/:storyId', (req, res) => {
 
 // POST /hervoice/stories
 router.post('/stories', (req, res) => {
+  const lang = getLang(req);
   const { title, body, displayOption, commentsEnabled, category } = req.body;
   if (!title || !body || !displayOption) {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'title, body, and displayOption are required.' } });
@@ -74,9 +98,9 @@ router.post('/stories', (req, res) => {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'displayOption must be "anonymous" or "pseudonymous".' } });
   }
   const user = users.find(u => u.userId === req.user.userId);
-  let authorDisplay = 'Anonymous';
+  let authorDisplay = ANON_LABELS[lang] || ANON_LABELS.en;
   if (displayOption === 'pseudonymous') {
-    authorDisplay = (user && user.displayName) ? user.displayName : 'Slanchi Member';
+    authorDisplay = (user && user.displayName) ? user.displayName : (MEMBER_LABELS[lang] || MEMBER_LABELS.en);
   }
   const storyId = `story_${Date.now()}`;
   const story = {
@@ -85,7 +109,7 @@ router.post('/stories', (req, res) => {
     category: category || 'Mental Health',
     body: body.slice(0, 5000),
     excerpt: body.slice(0, 140) + (body.length > 140 ? '…' : ''),
-    authorDisplay,
+    authorDisplay: displayOption === 'anonymous' ? ANON_LABELS : authorDisplay,
     authorUserId: req.user.userId,
     commentsEnabled: commentsEnabled !== false,
     likes: 1,
@@ -94,17 +118,29 @@ router.post('/stories', (req, res) => {
     publishedAt: new Date().toISOString(),
   };
   stories.unshift(story);
+  const anonNotice = {
+    en: 'Your name is hidden from other users. Your account remains associated with this story in our system (SRS FR-0.5).',
+    am: 'ስምሽ ከሌሎች ተጠቃሚዎች ተደብቋል። መለያሽ ግን በስርዓታችን ውስጥ ከዚህ ታሪክ ጋር ተያይዞ ይቆያል።',
+    so: 'Magacaagu wuu ka qarsoon yahay dadka kale. Xisaabtaadu waxay ku xirnaan doontaa sheekadan nidaamkeena dhexdiisa.',
+    om: 'Maqaan kee warra kaan irraa dhokateera. Herregni kee garuu sirna keenya keessatti seenaa kanaan walqabatee hafa.',
+  };
+  const pseudoNotice = {
+    en: `Your chosen display name ("${authorDisplay}") is shown. Your email address is never shown publicly.`,
+    am: `የመረጥሽው የማሳያ ስም ("${authorDisplay}") ይታያል። ኢሜይልሽ በፍጹም በይፋ አይታይም።`,
+    so: `Magaca aad dooratay ("${authorDisplay}") ayaa muuqda. Emailkaagu weligii si guud uma muuqdo.`,
+    om: `Maqaan mul’atu kan filatte ("${authorDisplay}") ni mul’ata. Imeeliin kee gonkumaa ifatti hin mul’atu.`,
+  };
   res.status(201).json({
     data: {
       storyId,
-      story,
+      story: localizeStory(story, lang, req.user.userId),
       status: 'published_demo',
       displayOption,
       submittedAt: story.publishedAt,
       displayNotice:
         displayOption === 'anonymous'
-          ? 'Your name is hidden from other users. Your account remains associated with this story in our system (SRS FR-0.5).'
-          : `Your chosen display name ("${authorDisplay}") is shown. Your email address is never shown publicly.`,
+          ? (anonNotice[lang] || anonNotice.en)
+          : (pseudoNotice[lang] || pseudoNotice.en),
     },
     error: null,
   });
@@ -174,6 +210,7 @@ router.get('/stories/:storyId/comments', (req, res) => {
 
 // POST /hervoice/stories/:storyId/comments
 router.post('/stories/:storyId/comments', async (req, res) => {
+  const lang = getLang(req);
   const story = stories.find(s => s.storyId === req.params.storyId);
   if (!story) return res.status(404).json({ data: null, error: { code: 'NOT_FOUND', message: 'Story not found.' } });
   if (!story.commentsEnabled) {
@@ -184,7 +221,7 @@ router.post('/stories/:storyId/comments', async (req, res) => {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Comment body is required.' } });
   }
 
-  const modResult = await moderateCommentWithAI(body);
+  const modResult = await moderateCommentWithAI(body, lang);
   const commentId = `cmt_${store.nextCommentId}`;
   store.incrementCommentId();
   const user = users.find(u => u.userId === req.user.userId);
@@ -192,7 +229,7 @@ router.post('/stories/:storyId/comments', async (req, res) => {
     commentId,
     storyId: req.params.storyId,
     body: body.trim(),
-    authorDisplay: user && user.displayName ? user.displayName : 'Community Supporter',
+    authorDisplay: user && user.displayName ? user.displayName : SUPPORTER_LABELS,
     status: modResult.status,
     moderationReason: modResult.reason,
     createdAt: new Date().toISOString(),
@@ -202,7 +239,7 @@ router.post('/stories/:storyId/comments', async (req, res) => {
   moderationLog.unshift({
     id: `log_${Date.now()}`,
     storyId: req.params.storyId,
-    preview: modResult.status === 'blocked' ? body.trim().slice(0, 90) : body.trim().slice(0, 90),
+    preview: body.trim().slice(0, 90),
     status: modResult.status,
     category: modResult.category,
     reason: modResult.reason,
@@ -210,19 +247,38 @@ router.post('/stories/:storyId/comments', async (req, res) => {
     timestamp: comment.createdAt,
   });
 
+  const approvedNotes = {
+    en: 'Your supportive comment is now visible.',
+    am: 'ደጋፊ አስተያየትሽ አሁን ይታያል።',
+    so: 'Faalladaada taageerada leh hadda way muuqataa.',
+    om: 'Yaadni deeggarsaa kee amma ni mul’ata.',
+  };
+  const blockedPrefix = {
+    en: 'Blocked by AI Safety Shield:',
+    am: 'በAI Safety Shield ታግዷል፡',
+    so: 'Waxaa joojiyay AI Safety Shield:',
+    om: 'AI Safety Shield’n dhorkame:',
+  };
+  const reviewPrefix = {
+    en: 'Held for moderator review:',
+    am: 'ለአስተባባሪ ግምገማ ተይዟል፡',
+    so: 'Dib-u-eegis loo hayaa:',
+    om: 'Ilaalchaaf qabame:',
+  };
+
   res.status(201).json({
     data: {
       commentId,
-      comment: modResult.status === 'approved' ? comment : null,
+      comment: modResult.status === 'approved' ? localizeComment(comment, lang) : null,
       status: modResult.status,
       category: modResult.category,
       engine: modResult.engine,
       moderationNote:
         modResult.status === 'approved'
-          ? 'Your supportive comment is now visible.'
+          ? (approvedNotes[lang] || approvedNotes.en)
           : modResult.status === 'blocked'
-          ? `Blocked by AI Safety Shield: ${modResult.reason}`
-          : `Held for moderator review: ${modResult.reason}`,
+          ? `${blockedPrefix[lang] || blockedPrefix.en} ${modResult.reason}`
+          : `${reviewPrefix[lang] || reviewPrefix.en} ${modResult.reason}`,
     },
     error: null,
   });
@@ -230,10 +286,25 @@ router.post('/stories/:storyId/comments', async (req, res) => {
 
 // GET /hervoice/moderation-log
 router.get('/moderation-log', (req, res) => {
+  const lang = getLang(req);
+  const localizedLogs = moderationLog.slice(0, 12).map(l => ({
+    ...l,
+    preview: pickLang(l.preview, lang),
+    category: pickLang(l.category, lang),
+    reason: pickLang(l.reason, lang),
+  }));
+  const engineLabel = process.env.GEMINI_API_KEY
+    ? { en: 'Gemini AI Safety Shield', am: 'Gemini AI Safety Shield', so: 'Gemini AI Safety Shield', om: 'Gemini AI Safety Shield' }
+    : {
+        en: 'Slanchi AI Safety Shield (Demo Classifier)',
+        am: 'Slanchi AI Safety Shield (የናሙና መለያ)',
+        so: 'Slanchi AI Safety Shield (Kala-soocaha Tijaabada)',
+        om: 'Slanchi AI Safety Shield (Adda Baastuu Yaalii)',
+      };
   res.json({
     data: {
-      logs: moderationLog.slice(0, 12),
-      aiEngine: process.env.GEMINI_API_KEY ? 'Gemini AI Safety Shield' : 'Slanchi AI Safety Shield (Demo Classifier)',
+      logs: localizedLogs,
+      aiEngine: pickLang(engineLabel, lang),
     },
     error: null,
   });
@@ -241,12 +312,26 @@ router.get('/moderation-log', (req, res) => {
 
 // POST /hervoice/stories/:storyId/report
 router.post('/stories/:storyId/report', (req, res) => {
-  res.json({ data: { message: 'Report submitted for safety review. Thank you.' }, error: null });
+  const lang = getLang(req);
+  const msgs = {
+    en: 'Report submitted for safety review. Thank you.',
+    am: 'ሪፖርቱ ለደህንነት ግምገማ ተልኳል። እናመሰግናለን።',
+    so: 'Warbixinta waxaa loo gudbiyay dib-u-eegis ammaan. Mahadsanid.',
+    om: 'Gabaasni ilaalcha nageenyaatiif ergameera. Galatoomi.',
+  };
+  res.json({ data: { message: msgs[lang] || msgs.en }, error: null });
 });
 
 // POST /hervoice/comments/:commentId/report
 router.post('/comments/:commentId/report', (req, res) => {
-  res.json({ data: { message: 'Comment reported for safety review. Thank you.' }, error: null });
+  const lang = getLang(req);
+  const msgs = {
+    en: 'Comment reported for safety review. Thank you.',
+    am: 'አስተያየቱ ለደህንነት ግምገማ ተዘግቧል። እናመሰግናለን።',
+    so: 'Faallada waxaa loo gudbiyay dib-u-eegis ammaan. Mahadsanid.',
+    om: 'Yaadni ilaalcha nageenyaatiif gabaafameera. Galatoomi.',
+  };
+  res.json({ data: { message: msgs[lang] || msgs.en }, error: null });
 });
 
 module.exports = router;

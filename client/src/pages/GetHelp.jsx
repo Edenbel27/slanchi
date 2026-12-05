@@ -11,44 +11,17 @@ import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
 import './GetHelp.css';
 
-const FAQS = [
-  {
-    q: 'Is Slanchi free to use?',
-    a: 'Yes. Slanchi is completely free. Some external support services listed in Get Help may have fees or sliding scales — these are clearly labelled.',
-  },
-  {
-    q: 'How can I stay safe online?',
-    a: 'Use the Quick Exit button at the top of the screen anytime. Use strong passwords and keep your devices locked when possible.',
-  },
-  {
-    q: 'Does Slanchi provide emergency response or medical therapy?',
-    a: 'No. Slanchi is an educational and support-navigation platform. If you feel unsafe or overwhelmed, reach out now to someone you trust, emergency services, or the nearest health facility.',
-  },
-  {
-    q: 'Can I browse anonymously?',
-    a: 'You can browse Learn without creating an account. Protected sections require an account, and HerVoice lets you hide your name publicly using Anonymous or Display Name options (SRS FR-0.5).',
-  },
+const FAQ_KEYS = [
+  { qKey: 'ghFaq1Q', aKey: 'ghFaq1A' },
+  { qKey: 'ghFaq2Q', aKey: 'ghFaq2A' },
+  { qKey: 'ghFaq3Q', aKey: 'ghFaq3A' },
+  { qKey: 'ghFaq4Q', aKey: 'ghFaq4A' },
 ];
 
-const HELPFUL_RESOURCES = [
-  {
-    icon: '🛡️',
-    label: 'Personal Safety Guide for Women & Girls',
-    meta: 'Quick Read • Audio Available',
-    body: 'Your safety and dignity always matter. Remember: abuse is never your fault. Identify one trusted person, keep important documents accessible, and explore the Safety Toolkit whenever you are ready.',
-  },
-  {
-    icon: '🌸',
-    label: 'Mental Health & Grounding Tips',
-    meta: 'Quick Read • Audio Available',
-    body: 'When fear and silence weigh heavily on the mind, take one slow breath in for 4 seconds, hold for 2, and breathe out for 6. You do not have to carry everything alone. Speaking with a mental health professional or trusted friend can help.',
-  },
-  {
-    icon: '⚖️',
-    label: 'Knowing Your Legal Rights & Options',
-    meta: 'Quick Read • Audio Available',
-    body: 'Limited knowledge of rights should never block you from support. You have the right to seek protection orders, free legal aid consultation, medical care, and confidential guidance before deciding your next step.',
-  },
+const HELPFUL_RESOURCE_KEYS = [
+  { icon: '🛡️', labelKey: 'ghRes1Title', metaKey: 'ghResMeta', bodyKey: 'ghRes1Body' },
+  { icon: '🌸', labelKey: 'ghRes2Title', metaKey: 'ghResMeta', bodyKey: 'ghRes2Body' },
+  { icon: '⚖️', labelKey: 'ghRes3Title', metaKey: 'ghResMeta', bodyKey: 'ghRes3Body' },
 ];
 
 export default function GetHelp() {
@@ -93,10 +66,7 @@ export default function GetHelp() {
     setChatHistory([
       {
         role: 'assistant',
-        text:
-          mode === 'legal'
-            ? 'Welcome. You do not have to guess your legal options alone. Share a brief prototype question (for example: "What is a protection order?" or "Can I talk to a lawyer for free?") to explore general options.'
-            : 'Welcome. Take a gentle breath — you are heard here. In a calm, non-judgmental space, share how you are feeling (prototype demo) to experience supportive listening and grounding.',
+        text: mode === 'legal' ? t('ghLegalWelcome') : t('ghCounselorWelcome'),
       },
     ]);
   }
@@ -122,7 +92,7 @@ export default function GetHelp() {
     } catch {
       setChatHistory(prev => [
         ...prev,
-        { role: 'assistant', text: 'We could not connect right now. Please reach out to a trusted person or local support line.' },
+        { role: 'assistant', text: t('ghChatFallback') },
       ]);
     } finally {
       setChatLoading(false);
@@ -147,10 +117,10 @@ export default function GetHelp() {
       sidebar={
         <Sidebar
           title={t('ghTitle')}
-          subtitle="You're not alone."
+          subtitle={t('ghSidebarSub')}
           links={SIDEBAR_LINKS}
           onSelect={scrollToSection}
-          bottomNote="You matter. Help is always here. 💜"
+          bottomNote={t('ghSidebarNote')}
         />
       }
     >
@@ -167,7 +137,7 @@ export default function GetHelp() {
             <ReadAloudButton text={`${t('ghTitle')}. ${t('ghDesc')}`} />
           </div>
         </div>
-        <span className="hero-handwritten-tag">Reach out. You're not alone ♥</span>
+        <span className="hero-handwritten-tag">{t('ghTagline')}</span>
         <img
           src="/images/gh-hero-woman.jpg"
           alt="Woman smiling, hugging herself warmly"
@@ -305,11 +275,11 @@ export default function GetHelp() {
           <div className="section-title"><Phone size={18} /> {t('findSupport')}</div>
           <div className="gh-dir-filters">
             {[
-              { v: 'all', label: 'All' },
-              { v: 'hotline', label: 'Hotline' },
-              { v: 'shelter', label: 'Shelter' },
-              { v: 'legal', label: 'Legal' },
-              { v: 'counselling', label: 'Therapy' },
+              { v: 'all', label: t('filterAll') },
+              { v: 'hotline', label: t('filterHotline') },
+              { v: 'shelter', label: t('filterShelter') },
+              { v: 'legal', label: t('filterLegal') },
+              { v: 'counselling', label: t('filterTherapy') },
             ].map(f => (
               <button
                 key={f.v}
@@ -325,13 +295,13 @@ export default function GetHelp() {
               className={`gh-filter-chip ${freeOnly ? 'active' : ''}`}
               onClick={() => setFreeOnly(x => !x)}
             >
-              Free Only
+              {t('filterFreeOnly')}
             </button>
           </div>
         </div>
 
         <div className="synthetic-banner">
-          ⚠️ Transparency Notice (SRS NFR-6.1): Directory entries below are clearly labelled Sample / Unverified for hackathon demonstration.
+          {t('ghTransparencyNotice')}
         </div>
 
         {loading ? (
@@ -343,7 +313,7 @@ export default function GetHelp() {
                 <div className="gh-service-header">
                   <div>
                     <div className="gh-service-name">{svc.name}</div>
-                    <span className="badge badge-purple">{svc.type}</span>
+                    <span className="badge badge-purple">{t(`svcType_${svc.type}`)}</span>
                   </div>
                   {svc.isSample ? (
                     <span className="badge badge-sample">{t('sampleUnverified')}</span>
@@ -357,7 +327,7 @@ export default function GetHelp() {
                   <span>📍 {svc.coverage}</span>
                   <span>💰 {svc.cost}</span>
                   {svc.operatingHours && <span>🕐 {svc.operatingHours}</span>}
-                  <span>🗓️ Last checked: {svc.lastChecked || 'Not yet verified'}</span>
+                  <span>🗓️ {t('lastCheckedLabel')} {svc.lastChecked || t('notYetVerified')}</span>
                 </div>
               </div>
             ))}
@@ -370,14 +340,14 @@ export default function GetHelp() {
         <div id="gh-sec-faqs" className="card gh-section">
           <div className="section-title gh-section-title" style={{ marginBottom: 6 }}>❓ {t('faqsTitle')}</div>
           <p className="gh-section-desc">{t('faqsDesc')}</p>
-          {FAQS.map((faq, i) => (
+          {FAQ_KEYS.map((faq, i) => (
             <div key={i} className="gh-faq-item">
               <button type="button" className="gh-faq-q" onClick={() => setOpenFaq(openFaq === i ? null : i)}>
                 <span className="gh-faq-icon">💜</span>
-                <span style={{ flex: 1 }}>{faq.q}</span>
+                <span style={{ flex: 1 }}>{t(faq.qKey)}</span>
                 <ChevronRight size={15} className={`gh-faq-chevron ${openFaq === i ? 'open' : ''}`} />
               </button>
-              {openFaq === i && <p className="gh-faq-a">{faq.a}</p>}
+              {openFaq === i && <p className="gh-faq-a">{t(faq.aKey)}</p>}
             </div>
           ))}
         </div>
@@ -385,12 +355,12 @@ export default function GetHelp() {
         <div id="gh-sec-resources" className="card gh-section">
           <div className="section-title gh-section-title" style={{ marginBottom: 6 }}><BookOpen size={18} /> {t('helpfulResources')}</div>
           <p className="gh-section-desc">{t('helpfulDesc')}</p>
-          {HELPFUL_RESOURCES.map(r => (
-            <button key={r.label} type="button" className="gh-resource-row" onClick={() => setSelectedResource(r)}>
+          {HELPFUL_RESOURCE_KEYS.map(r => (
+            <button key={r.labelKey} type="button" className="gh-resource-row" onClick={() => setSelectedResource(r)}>
               <span className="gh-resource-icon">{r.icon}</span>
               <div style={{ flex: 1 }}>
-                <div className="gh-resource-label">{r.label}</div>
-                <div className="gh-resource-meta">{r.meta}</div>
+                <div className="gh-resource-label">{t(r.labelKey)}</div>
+                <div className="gh-resource-meta">{t(r.metaKey)}</div>
               </div>
               <ChevronRight size={15} color="var(--gray-400)" />
             </button>
@@ -405,7 +375,7 @@ export default function GetHelp() {
               <div style={{ fontSize: 36 }}>💜</div>
               <p>{t('messageReceived')}</p>
               <button type="button" className="btn-secondary" style={{ marginTop: 12 }} onClick={() => setContactSent(false)}>
-                Send Another
+                {t('sendAnother')}
               </button>
             </div>
           ) : (
@@ -449,7 +419,7 @@ export default function GetHelp() {
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2>
-                {supportModalMode === 'legal' ? '⚖️ Legal Consultant Preview' : '🧠 Mental Health Support Preview'}
+                {supportModalMode === 'legal' ? t('ghLegalModalTitle') : t('ghCounselorModalTitle')}
               </h2>
               <button className="modal-close" onClick={() => setSupportModalMode(null)}><X size={18} /></button>
             </div>
@@ -457,9 +427,7 @@ export default function GetHelp() {
             <div className="synthetic-banner">
               <Sparkles size={15} />
               <span>
-                {supportModalMode === 'legal'
-                  ? 'Prototype Demo — General legal rights information only, not formal legal advice.'
-                  : 'Prototype Demo — Supportive reflection only, not medical therapy or emergency care.'}
+                {supportModalMode === 'legal' ? t('ghLegalBanner') : t('ghCounselorBanner')}
               </span>
             </div>
 
@@ -474,13 +442,13 @@ export default function GetHelp() {
                   )}
                 </div>
               ))}
-              {chatLoading && <div className="gh-chat-bubble assistant">Thinking gently…</div>}
+              {chatLoading && <div className="gh-chat-bubble assistant">{t('thinkingGently')}</div>}
             </div>
 
             <div className="gh-chat-presets">
               {(supportModalMode === 'legal'
-                ? ['What are my legal options?', 'How do protection orders work?']
-                : ['I feel overwhelmed and alone', 'Help me calm down and breathe']
+                ? [t('legalPreset1'), t('legalPreset2')]
+                : [t('counselorPreset1'), t('counselorPreset2')]
               ).map(preset => (
                 <button
                   key={preset}
@@ -496,12 +464,12 @@ export default function GetHelp() {
 
             <form onSubmit={handleSupportChatSubmit} style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               <input
-                placeholder={supportModalMode === 'legal' ? 'Ask about legal rights & options…' : 'Share what is on your mind…'}
+                placeholder={supportModalMode === 'legal' ? t('legalInputPlaceholder') : t('counselorInputPlaceholder')}
                 value={chatInput}
                 onChange={e => setChatInput(e.target.value)}
               />
               <button type="submit" className="btn-primary" disabled={chatLoading || !chatInput.trim()}>
-                Send
+                {t('sendBtn')}
               </button>
             </form>
           </div>
@@ -513,13 +481,13 @@ export default function GetHelp() {
         <div className="modal-overlay" onClick={() => setSelectedResource(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>{selectedResource.icon} {selectedResource.label}</h2>
+              <h2>{selectedResource.icon} {t(selectedResource.labelKey)}</h2>
               <button className="modal-close" onClick={() => setSelectedResource(null)}><X size={18} /></button>
             </div>
             <div style={{ marginBottom: 14 }}>
-              <ReadAloudButton text={`${selectedResource.label}. ${selectedResource.body}`} />
+              <ReadAloudButton text={`${t(selectedResource.labelKey)}. ${t(selectedResource.bodyKey)}`} />
             </div>
-            <p style={{ fontSize: 15, color: 'var(--gray-700)', lineHeight: 1.75 }}>{selectedResource.body}</p>
+            <p style={{ fontSize: 15, color: 'var(--gray-700)', lineHeight: 1.75 }}>{t(selectedResource.bodyKey)}</p>
           </div>
         </div>
       )}

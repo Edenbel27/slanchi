@@ -9,6 +9,7 @@ const hervoiceRoutes = require('./routes/hervoice');
 const parentChildRoutes = require('./routes/parentChild');
 const safetyToolkitRoutes = require('./routes/safetyToolkit');
 const getHelpRoutes = require('./routes/getHelp');
+const ttsRoutes = require('./routes/tts');
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use('/api/v1/hervoice', hervoiceRoutes);
 app.use('/api/v1/parent-child', parentChildRoutes);
 app.use('/api/v1/safety-toolkit', safetyToolkitRoutes);
 app.use('/api/v1/get-help', getHelpRoutes);
+app.use('/api/v1/tts', ttsRoutes);
 
 app.get('/api/v1/health', (req, res) => {
   res.json({

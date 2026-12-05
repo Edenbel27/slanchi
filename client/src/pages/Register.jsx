@@ -23,7 +23,7 @@ export default function Register() {
       await register(form.email, form.password, form.displayName || undefined);
       navigate(redirect);
     } catch (err) {
-      setError(err.response?.data?.error?.message || 'Registration failed. Please try again.');
+      setError(err.response?.data?.error?.message || t('registerFailed'));
     } finally {
       setLoading(false);
     }
@@ -53,7 +53,7 @@ export default function Register() {
             <label className="form-label">{t('password')}</label>
             <input
               type="password"
-              placeholder="Min. 8 characters"
+              placeholder={t('min8Chars')}
               value={form.password}
               onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
               required

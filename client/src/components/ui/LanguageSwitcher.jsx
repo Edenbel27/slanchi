@@ -4,7 +4,7 @@ import { useLang } from '../../context/LanguageContext';
 import './LanguageSwitcher.css';
 
 export default function LanguageSwitcher() {
-  const { lang, changeLang, languages } = useLang();
+  const { lang, changeLang, languages, t } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -20,7 +20,7 @@ export default function LanguageSwitcher() {
 
   return (
     <div className="lang-switcher" ref={ref}>
-      <button className="lang-trigger" onClick={() => setOpen(o => !o)} aria-label="Change language">
+      <button className="lang-trigger" onClick={() => setOpen(o => !o)} aria-label={t('changeLanguage')}>
         <Globe size={16} />
         <span className="lang-flag">{current?.flag}</span>
         <span className="lang-label-short">{current?.code.toUpperCase()}</span>

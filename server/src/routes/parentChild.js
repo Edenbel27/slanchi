@@ -58,7 +58,7 @@ router.get('/topics/:topicId/articles', (req, res) => {
       articleId: a.articleId,
       title: pickLang(a.title, lang),
       audience: a.audience,
-      ageGroup: a.ageGroup,
+      ageGroup: pickLang(a.ageGroup, lang),
       order: a.order,
     }));
   res.json({ data: { topicId: req.params.topicId, articles }, error: null });
@@ -74,7 +74,7 @@ router.get('/articles/:articleId', (req, res) => {
       articleId: article.articleId,
       topicId: article.topicId,
       audience: article.audience,
-      ageGroup: article.ageGroup,
+      ageGroup: pickLang(article.ageGroup, lang),
       title: pickLang(article.title, lang),
       body: pickLang(article.body, lang),
       keyMessages: pickLang(article.keyMessages, lang),
@@ -85,16 +85,22 @@ router.get('/articles/:articleId', (req, res) => {
 
 // POST /parent-child/questions
 router.post('/questions', (req, res) => {
+  const lang = getLang(req);
   const { question } = req.body;
   if (!question || !question.trim()) {
     return res.status(400).json({ data: null, error: { code: 'VALIDATION_ERROR', message: 'Question is required.' } });
   }
+  const answers = {
+    en: 'Thank you for asking. Start gently in a calm moment, listen without interrupting, remind your child they are never to blame, and use clear words about body boundaries. (Prototype guidance — consult a local family counselor for tailored support.)',
+    am: 'ስለጠየቁ እናመሰግናለን። በተረጋጋ ጊዜ በቀስታ ይጀምሩ፣ ሳያቋርጡ ያዳምጡ፣ ልጅዎ በፍጹም ተጠያቂ እንዳልሆነ ያስታውሱ፣ እና ስለ አካል ወሰኖች ግልጽ ቃላትን ይጠቀሙ። (የፕሮቶታይፕ መመሪያ — ለተጨማሪ ድጋፍ የቤተሰብ አማካሪን ያማክሩ።)',
+    so: 'Waad ku mahadsan tahay weydiinta. Ku bilow si tartiib ah wakhti degan, dhegayso adigoon carqaladayn, xasuusi ilmahaaga inaanay weligood khaladka lahayn, oo adeegso ereyo cad oo ku saabsan xuduudaha jidhka.',
+    om: 'Gaafachuu keetiif galatoomi. Yeroo tasgabbaa’aa keessatti suuta jalqabi, osoo hin addaan kutin dhaggeeffadhu, daa’imni kee gonkumaa akka hin komatamne yaadachiisi, waa’ee daangaa qaamaas jecha ifaa fayyadami.',
+  };
   const entry = {
     id: `pq_${Date.now()}`,
     userId: req.user.userId,
     question: question.trim(),
-    answer:
-      'Thank you for asking. Start gently in a calm moment, listen without interrupting, remind your child they are never to blame, and use clear words about body boundaries. (Prototype guidance — consult a local family counselor for tailored support.)',
+    answer: answers[lang] || answers.en,
     createdAt: new Date().toISOString(),
   };
   parentQuestions.unshift(entry);

@@ -42,22 +42,22 @@ const WARNING_TEXTS = {
 const SUPPORT_STEPS = {
   en: [
     'Consider speaking with a trusted friend, family member, or community support person about how you are feeling.',
-    'Visit the Get Help section to explore sample mental health, legal, and helpline options.',
+    'Visit the Get Professionals section to explore sample mental health, legal, and helpline options.',
     'Visit the Learn section to read more about boundaries and respectful relationships.',
   ],
   am: [
     'ስለሚሰማሽ ስሜት ከምታምኚው ጓደኛ፣ የቤተሰብ አባል ወይም የማህበረሰብ ደጋፊ ጋር ለመነጋገር አስቢ።',
-    'የአዕምሮ ጤና፣ የህግ እና የስልክ ድጋፍ አማራጮችን ለማየት "እርዳታ ያግኙ" የሚለውን ክፍል ጎብኚ።',
+    'የአዕምሮ ጤና፣ የህግ እና የስልክ ድጋፍ አማራጮችን ለማየት "ባለሙያዎችን ያግኙ" የሚለውን ክፍል ጎብኚ።',
     'ስለ ወሰኖች እና አክብሮት ስላለው ግንኙነት የበለጠ ለማንበብ "ተማር" የሚለውን ክፍል ጎብኚ።',
   ],
   so: [
     'Ka fikir inaad la hadasho saaxiib aad ku kalsoon tahay, xubin qoyska ka mid ah, ama la-taliye.',
-    'Booqo qaybta Hel Caawimaad si aad u sahamiso adeegyada caafimaadka maskaxda iyo gargaarka sharciga.',
+    'Booqo qaybta Hel Khubaro si aad u sahamiso adeegyada caafimaadka maskaxda iyo gargaarka sharciga.',
     'Booqo qaybta Baaro si aad wax badan uga akhrido xuduudaha iyo xiriirrada ixtiraamka leh.',
   ],
   om: [
     'Waa’ee miira keetii hiriyaa amantu, miseensa maatii ykn nama deeggarsa kennu haasofsiisuuf yaadi.',
-    'Filannoowwan gargaarsa fayyaa sammuu, seeraa fi bilbilaa ilaaluuf kutaa Gargaarsa Argadhu daawwadhu.',
+    'Filannoowwan gargaarsa fayyaa sammuu, seeraa fi bilbilaa ilaaluuf kutaa Ogeeyyii Argadhu daawwadhu.',
     'Waa’ee daangaa fi hidhata kabajaa caalaatti dubbisuuf kutaa Baradhu daawwadhu.',
   ],
 };

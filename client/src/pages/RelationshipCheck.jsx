@@ -5,6 +5,7 @@ import api from '../services/api';
 import Sidebar from '../components/layout/Sidebar';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
+import DailyTipCard from '../components/ui/DailyTipCard';
 import { useLang } from '../context/LanguageContext';
 import './RelationshipCheck.css';
 
@@ -15,6 +16,10 @@ export default function RelationshipCheck() {
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
   const [activeNav, setActiveNav] = useState('reflection');
+  const [relationshipPosts, setRelationshipPosts] = useState([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [postsError, setPostsError] = useState(false);
+  const [articleAnswers, setArticleAnswers] = useState({});
   const { t, lang } = useLang();
 
   const SIDEBAR_LINKS = [
@@ -27,6 +32,18 @@ export default function RelationshipCheck() {
     api.get('/relationship-check/questions')
       .then(res => setQuestions(res.data.data.questions || []))
       .catch(() => {});
+  }, [lang]);
+
+  useEffect(() => {
+    setPostsLoading(true);
+    api.get('/learn/blog-posts')
+      .then(res => {
+        const posts = res.data.data.posts || [];
+        setRelationshipPosts(posts.filter(post => post.reflectionQuiz));
+        setPostsError(false);
+      })
+      .catch(() => setPostsError(true))
+      .finally(() => setPostsLoading(false));
   }, [lang]);
 
   function handleOption(questionId, optionId) {
@@ -90,6 +107,8 @@ export default function RelationshipCheck() {
           className="hero-banner-photo"
         />
       </div>
+
+      <DailyTipCard />
 
       {/* Interactive Self-Reflection Quiz */}
       <div id="rc-sec-reflection">
@@ -188,7 +207,7 @@ export default function RelationshipCheck() {
               ) : (
                 <div className="rc-positive-note card">
                   <ShieldCheck size={24} color="#065F46" />
-                  <p>Your responses suggest you feel generally respected and safe. Continue trusting your instincts and valuing your boundaries.</p>
+                  <p>{t('rcPositiveNote')}</p>
                 </div>
               )}
 
@@ -215,6 +234,77 @@ export default function RelationshipCheck() {
           </div>
         )}
       </div>
+
+      <section className="rc-articles-section" aria-labelledby="rc-articles-title">
+        <div className="section-header">
+          <div className="section-title" id="rc-articles-title">{t('rcArticlesTitle')}</div>
+        </div>
+        <p className="rc-articles-desc">{t('rcArticlesDesc')}</p>
+
+        {postsLoading && <div className="spinner" />}
+        {postsError && <p className="rc-articles-error" role="alert">{t('rcArticlesError')}</p>}
+        {!postsLoading && !postsError && relationshipPosts.map(post => {
+          const selectedOption = post.reflectionQuiz.options.find(
+            option => option.optionId === articleAnswers[post.postId]
+          );
+          return (
+            <article key={post.postId} className="card rc-article-card">
+              <div className="rc-article-heading">
+                <div>
+                  <h2>{post.title}</h2>
+                  <div className="rc-article-meta">
+                    <span>{post.author}</span>
+                    <span className="badge badge-sample">{t('sampleLabel')}</span>
+                    <span>{post.readTime}</span>
+                  </div>
+                </div>
+                <ReadAloudButton
+                  compact
+                  text={`${post.title}. ${post.author}. ${post.body}. ${post.reflectionQuiz.question}. ${post.reflectionQuiz.options.map(option => option.text).join('. ')}`}
+                />
+              </div>
+              <p className="rc-article-body">{post.body}</p>
+
+              <div className="rc-article-quiz">
+                <div className="rc-article-quiz-heading">
+                  <div>
+                    <h3>{t('rcQuizTitle')}</h3>
+                    <p>{t('rcSelectReflection')}</p>
+                  </div>
+                  <ReadAloudButton
+                    compact
+                    text={`${post.reflectionQuiz.question}. ${post.reflectionQuiz.options.map(option => option.text).join('. ')}`}
+                  />
+                </div>
+                <p className="rc-article-question">{post.reflectionQuiz.question}</p>
+                <div className="rc-options">
+                  {post.reflectionQuiz.options.map(option => (
+                    <button
+                      key={option.optionId}
+                      type="button"
+                      aria-pressed={articleAnswers[post.postId] === option.optionId}
+                      className={`rc-option ${articleAnswers[post.postId] === option.optionId ? 'selected' : ''}`}
+                      onClick={() => setArticleAnswers(answers => ({
+                        ...answers,
+                        [post.postId]: option.optionId,
+                      }))}
+                    >
+                      {option.text}
+                    </button>
+                  ))}
+                </div>
+                {selectedOption && (
+                  <div className="rc-article-reflection" aria-live="polite">
+                    <p>{selectedOption.reflection}</p>
+                    <ReadAloudButton compact text={selectedOption.reflection} />
+                  </div>
+                )}
+                <p className="rc-article-disclaimer">{t('rcQuizDisclaimer')}</p>
+              </div>
+            </article>
+          );
+        })}
+      </section>
 
       {/* Healthy Relationships & What to Do cards matching photo_6 */}
       <div className="rc-bottom-grid">

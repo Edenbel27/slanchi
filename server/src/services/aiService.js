@@ -9,17 +9,19 @@ const HARMFUL_PATTERNS = [
   'asked for it', 'provoked', 'attention seeker', 'made it up', 'pathetic',
   'nobody cares', 'shame on you', 'go away',
   // Amharic harmful/blaming keywords
-  'ውሸት', 'ጥፋትሽ', 'ይገባሻል', 'ዝም በይ', 'ደደብ',
+  'ውሸት', 'ትዋሻለሽ', 'ጥፋትሽ', 'ይገባሻል', 'ዝም በይ', 'ደደብ', 'አጥፊው',
   // Somali harmful/blaming keywords
-  'been', 'qaladkaa', 'aamus', 'nacasyahay', 'waxaad mudan tahay',
+  'been', 'qaladkaa', 'aamus', 'nacasyahay', 'waxaad mudan tahay', 'waad mudan tahay', 'tirtir',
   // Afaan Oromoo harmful/blaming keywords
-  'soba', 'balleessaa kee', 'callisi', 'gowwaa', 'siif mala',
+  'soba', 'sobda', 'balleessaa kee', 'callisi', 'gowwaa', 'siif mala', 'haqi',
 ];
 
 const SUPPORTIVE_PATTERNS = [
   'believe you', 'not your fault', 'not alone', 'support', 'strength', 'brave',
   'courage', 'love', 'safe', 'proud', 'hear you', 'here for you', 'hope',
-  'አምንሻለሁ', 'ብቻሽን አይደለሽም', 'ዋን አመና', 'waan si amana', 'waa ku aaminsanahay',
+  'አምንሻለሁ', 'ብቻሽን አይደለሽም', 'ጥፋትሽም',
+  'ዋን አመና', 'waan si amana', 'waa ku aaminsanahay', 'waan ku rumaysanahay', 'keli ma tihid',
+  'si amana', 'kophaa miti', 'balleessaa kee',
 ];
 
 async function callGemini(prompt) {
@@ -46,9 +48,11 @@ async function callGemini(prompt) {
   }
 }
 
-async function moderateCommentWithAI(text) {
+async function moderateCommentWithAI(text, lang = 'en') {
   const trimmed = (text || '').trim();
   const lower = trimmed.toLowerCase();
+  const langNames = { en: 'English', am: 'Amharic', so: 'Somali', om: 'Afaan Oromoo' };
+  const targetLang = langNames[lang] || 'English';
 
   // Try Gemini API if key is configured
   if (process.env.GEMINI_API_KEY) {
@@ -58,7 +62,7 @@ Classify the following comment into exactly one status:
 - "pending_review": ambiguous, unclear, very short, or potentially insensitive without clear hostility.
 - "approved": supportive, empathetic, respectful, or encouraging.
 
-Reply ONLY in valid JSON: {"status":"approved|blocked|pending_review","reason":"short 1-sentence explanation","category":"Supportive|Harassment & Victim-Blaming|Needs Review"}
+Reply ONLY in valid JSON with "reason" and "category" written in ${targetLang}: {"status":"approved|blocked|pending_review","reason":"short 1-sentence explanation","category":"Supportive|Harassment & Victim-Blaming|Needs Review"}
 
 Comment: """${trimmed}"""`;
 
@@ -82,38 +86,91 @@ Comment: """${trimmed}"""`;
     }
   }
 
+  const engineLabels = {
+    en: 'Slanchi AI Safety Shield (Demo Classifier)',
+    am: 'Slanchi AI Safety Shield (የናሙና መለያ)',
+    so: 'Slanchi AI Safety Shield (Kala-soocaha Tijaabada)',
+    om: 'Slanchi AI Safety Shield (Adda Baastuu Yaalii)',
+  };
+  const engine = engineLabels[lang] || engineLabels.en;
+
+  // Strip explicit survivor-exonerating phrases before checking victim-blaming keywords
+  const blameCheckText = lower
+    .replace(/\b(never|not)\s+your\s+fault\b/g, '')
+    .replace(/\b(never|not)\s+at\s+fault\b/g, '')
+    .replace(/ጥፋትሽም?\s*(አልነበረም|አይደለም)/g, '')
+    .replace(/khaladkaaga\s+ma\s+(aha|ahayn)/g, '')
+    .replace(/balleessaa\s+kee\s+(hin\s+turre|miti)/g, '');
+
   // Deterministic multilingual safety classifier (mock / fallback mode)
   for (const kw of HARMFUL_PATTERNS) {
-    if (lower.includes(kw)) {
+    if (blameCheckText.includes(kw)) {
+      const reasons = {
+        en: `Flagged by Slanchi AI Safety Shield: detected potential harassment or victim-blaming ("${kw}").`,
+        am: `በSlanchi AI Safety Shield ተለይቷል፡ ትንኮሳ ወይም ተጎጂን መውቀስ ተገኝቷል ("${kw}")።`,
+        so: `Waxaa calaamadeeyay AI Safety Shield: waxaa la ogaaday dhibaato ama eedayn ("${kw}").`,
+        om: `Slanchi AI Safety Shield’n qabame: miidhaan ykn komiin argameera ("${kw}").`,
+      };
+      const cats = {
+        en: 'Harassment / Victim-Blaming',
+        am: 'ትንኮሳ / ተጎጂን መውቀስ',
+        so: 'Dhibaato / Eedayn',
+        om: 'Miidhaa / Komii',
+      };
       return {
         status: 'blocked',
-        reason: `Flagged by Slanchi AI Safety Shield: detected potential harassment or victim-blaming ("${kw}").`,
-        category: 'Harassment / Victim-Blaming',
+        reason: reasons[lang] || reasons.en,
+        category: cats[lang] || cats.en,
         aiPowered: true,
-        engine: 'Slanchi AI Safety Shield (Demo Classifier)',
+        engine,
       };
     }
   }
 
   if (trimmed.length < 6) {
+    const reasons = {
+      en: 'Comment is very brief or ambiguous and has been held for moderator review.',
+      am: 'አስተያየቱ በጣም አጭር ወይም ግልጽ ያልሆነ ስለሆነ ለግምገማ ተይዟል።',
+      so: 'Faalladu aad bay u gaaban tahay waxaana loo hayaa dib-u-eegis.',
+      om: 'Yaadni gabaabaa ykn ifa waan hin taaneef ilaalchaaf qabameera.',
+    };
+    const cats = {
+      en: 'Uncertain — Held for Review',
+      am: 'ግልጽ ያልሆነ — ለግምገማ ተይዟል',
+      so: 'Aan caddeyn — Dib-u-eegis',
+      om: 'Hin mirkanoofne — Ilaalchaaf',
+    };
     return {
       status: 'pending_review',
-      reason: 'Comment is very brief or ambiguous and has been held for moderator review.',
-      category: 'Uncertain — Held for Review',
+      reason: reasons[lang] || reasons.en,
+      category: cats[lang] || cats.en,
       aiPowered: true,
-      engine: 'Slanchi AI Safety Shield (Demo Classifier)',
+      engine,
     };
   }
 
   const isExplicitlySupportive = SUPPORTIVE_PATTERNS.some((p) => lower.includes(p));
+  const supportiveReasons = {
+    en: 'Verified supportive and empathetic message.',
+    am: 'የተረጋገጠ ደጋፊ እና ርኅሩኅ መልዕክት።',
+    so: 'Fariin taageero iyo naxariis leh oo la xaqiijiyay.',
+    om: 'Ergaa deeggarsaa fi gara-laafinaa mirkanoofe.',
+  };
+  const passReasons = {
+    en: 'Passed safety check — respectful community comment.',
+    am: 'የደህንነት ፍተሻውን አልፏል — አክባሪ የማህበረሰብ አስተያየት።',
+    so: 'Gudbay hubinta ammaanka — faallo ixtiraam leh.',
+    om: 'Sakatta’iinsa nageenyaa darbe — yaada kabajaa.',
+  };
+  const cats = { en: 'Supportive', am: 'ደጋፊ', so: 'Taageero', om: 'Deeggarsa' };
   return {
     status: 'approved',
     reason: isExplicitlySupportive
-      ? 'Verified supportive and empathetic message.'
-      : 'Passed safety check — respectful community comment.',
-    category: 'Supportive',
+      ? (supportiveReasons[lang] || supportiveReasons.en)
+      : (passReasons[lang] || passReasons.en),
+    category: cats[lang] || cats.en,
     aiPowered: true,
-    engine: 'Slanchi AI Safety Shield (Demo Classifier)',
+    engine,
   };
 }
 

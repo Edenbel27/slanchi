@@ -30,22 +30,22 @@ export default function Profile() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
         <div className="card" style={{ padding: 22 }}>
           <h2 className="section-title" style={{ marginBottom: 12 }}>
-            <Lock size={18} color="var(--purple-600)" /> Account & Privacy
+            <Lock size={18} color="var(--purple-600)" /> {t('accountPrivacy')}
           </h2>
           <p style={{ fontSize: 13.5, color: 'var(--gray-700)', marginBottom: 8 }}>
-            <strong>Email:</strong> {user?.email}
+            <strong>{t('emailLabel')}</strong> {user?.email}
           </p>
           <p style={{ fontSize: 13.5, color: 'var(--gray-700)', marginBottom: 12 }}>
-            <strong>HerVoice Display Name:</strong> {user?.displayName || 'Anonymous (default)'}
+            <strong>{t('hvDisplayNameLabel')}</strong> {user?.displayName || t('anonymousDefault')}
           </p>
           <div className="disclaimer-box">
-            Choosing "Anonymous" in HerVoice hides your name from other community members, while your account remains associated with your submission in our system (SRS FR-0.5).
+            {t('anonymousNotice')}
           </div>
         </div>
 
         <div className="card" style={{ padding: 22 }}>
           <h2 className="section-title" style={{ marginBottom: 12 }}>
-            <Globe size={18} color="var(--purple-600)" /> Language Preference
+            <Globe size={18} color="var(--purple-600)" /> {t('languagePreference')}
           </h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
             {languages.map(l => (
@@ -62,15 +62,15 @@ export default function Profile() {
           </div>
 
           <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <CheckSquare size={16} color="var(--purple-600)" /> Private Reflection History ({history.length})
+            <CheckSquare size={16} color="var(--purple-600)" /> {t('reflectionHistoryCount', { count: history.length })}
           </h3>
           {history.length === 0 ? (
-            <p style={{ fontSize: 13, color: 'var(--gray-500)', marginBottom: 12 }}>No reflections completed in this session yet.</p>
+            <p style={{ fontSize: 13, color: 'var(--gray-500)', marginBottom: 12 }}>{t('noReflectionsYet')}</p>
           ) : (
             <ul style={{ listStyle: 'none', fontSize: 13, color: 'var(--gray-700)', marginBottom: 12 }}>
               {history.map(h => (
                 <li key={h.reflectionId} style={{ padding: '4px 0' }}>
-                  • Completed {new Date(h.completedAt).toLocaleString()}
+                  • {t('completedAtLabel', { date: new Date(h.completedAt).toLocaleString() })}
                 </li>
               ))}
             </ul>

@@ -9,10 +9,10 @@ import { useLang } from '../context/LanguageContext';
 import './ParentChild.css';
 
 const GROWTH_STAGES = [
-  { labelKey: 'earlyChildhood', sub: '(3–8 years)', emoji: '👧', tip: 'Teach body part names clearly and practise "Your body belongs to you."' },
-  { labelKey: 'preteen', sub: '(9–12 years)', emoji: '👩‍🦱', tip: 'Discuss safe vs unsafe secrets, peer pressure, and trusted adults.' },
-  { labelKey: 'teenage', sub: '(13–18 years)', emoji: '👩', tip: 'Talk openly about healthy relationships, consent, and digital boundaries.' },
-  { labelKey: 'youngAdult', sub: '(18+)', emoji: '🧑', tip: 'Support independence, mutual respect, and help-seeking confidence.' },
+  { labelKey: 'earlyChildhood', subKey: 'stageEarlySub', emoji: '👧', tipKey: 'stageEarlyTip' },
+  { labelKey: 'preteen', subKey: 'stagePreteenSub', emoji: '👩‍🦱', tipKey: 'stagePreteenTip' },
+  { labelKey: 'teenage', subKey: 'stageTeenSub', emoji: '👩', tipKey: 'stageTeenTip' },
+  { labelKey: 'youngAdult', subKey: 'stageAdultSub', emoji: '🧑', tipKey: 'stageAdultTip' },
 ];
 
 export default function ParentChild() {
@@ -94,10 +94,10 @@ export default function ParentChild() {
       sidebar={
         <Sidebar
           title={t('pcTitle')}
-          subtitle="Grow. Communicate. Support."
+          subtitle={t('pcSidebarSub')}
           links={SIDEBAR_LINKS}
           onSelect={handleSidebarSelect}
-          bottomNote="A supportive parent makes a stronger, happier child. 💜"
+          bottomNote={t('pcSidebarNote')}
         />
       }
     >
@@ -109,12 +109,12 @@ export default function ParentChild() {
           <p className="hero-desc">{t('pcDesc')}</p>
           <div className="hero-actions">
             <button type="button" className="btn-primary" onClick={() => openArticle('pc_006')}>
-              Mother & Daughter Lesson <ArrowRight size={16} />
+              {t('motherDaughterLesson')} <ArrowRight size={16} />
             </button>
             <ReadAloudButton text={`${t('pcTitle')}. ${t('pcDesc')}`} />
           </div>
         </div>
-        <span className="hero-handwritten-tag">Talk. Support. Grow together ♥</span>
+        <span className="hero-handwritten-tag">{t('pcTagline')}</span>
         <img
           src="/images/pc-hero.jpg"
           alt="Smiling mother hugging children"
@@ -172,7 +172,7 @@ export default function ParentChild() {
           )}
 
           <div className="disclaimer-box">
-            Non-graphic, child-safe guidance. Children are never to blame for abuse (SRS NFR-4.1).
+            {t('pcChildSafeDisclaimer')}
           </div>
         </div>
       ) : (
@@ -181,14 +181,14 @@ export default function ParentChild() {
           <div className="card pc-featured-story">
             <img src="/images/pc-mother-child.jpg" alt="Mother smiling with child" className="pc-featured-img" />
             <div className="pc-featured-copy">
-              <span className="badge badge-pink" style={{ marginBottom: 6 }}>Featured Guided Lesson</span>
-              <h3>"What you saw is not normal. Your body is yours, and you can always tell me."</h3>
-              <p>Read or listen together with your daughter to open a safe, loving conversation without blame.</p>
+              <span className="badge badge-pink" style={{ marginBottom: 6 }}>{t('featuredGuidedLesson')}</span>
+              <h3>{t('pcFeaturedQuote')}</h3>
+              <p>{t('pcFeaturedDesc')}</p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
                 <button type="button" className="btn-primary" onClick={() => openArticle('pc_006')}>
-                  Open Lesson <ArrowRight size={15} />
+                  {t('openLesson')} <ArrowRight size={15} />
                 </button>
-                <ReadAloudButton compact text="What you saw is not normal. Your body is yours, and you can always tell me." />
+                <ReadAloudButton compact text={t('pcFeaturedQuote')} />
               </div>
             </div>
           </div>
@@ -202,13 +202,13 @@ export default function ParentChild() {
                   {t('viewAll')} <ArrowRight size={13} />
                 </button>
               </div>
-              <p className="pc-section-desc">Simple and practical tips to help you raise confident, safe, and heard children.</p>
+              <p className="pc-section-desc">{t('pcTipsDesc')}</p>
               <div className="pc-article-thumb" onClick={() => openArticle('pc_004')}>
                 <img src="/images/pc-mother-son.jpg" alt="Mother talking with child" />
                 <div className="pc-article-thumb-info">
-                  <strong>How to Talk to Your Child About Feelings</strong>
-                  <p>Open conversations build trust and confidence.</p>
-                  <div className="pc-article-meta">⏱ 5 min read · Communication</div>
+                  <strong>{t('pcFeaturedTipTitle')}</strong>
+                  <p>{t('pcFeaturedTipDesc')}</p>
+                  <div className="pc-article-meta">{t('pcFeaturedTipMeta')}</div>
                 </div>
                 <button type="button" className="pc-article-arrow" aria-label="Open article">
                   <ArrowRight size={15} />
@@ -220,7 +220,7 @@ export default function ParentChild() {
               <div className="section-header">
                 <div className="section-title">🌱 {t('growthStages')}</div>
               </div>
-              <p className="pc-section-desc">Tap any stage to see age-appropriate boundary tips.</p>
+              <p className="pc-section-desc">{t('pcStagesDesc')}</p>
               <div className="pc-stages-grid">
                 {GROWTH_STAGES.map(s => (
                   <button
@@ -231,13 +231,13 @@ export default function ParentChild() {
                   >
                     <div className="pc-stage-emoji">{s.emoji}</div>
                     <div className="pc-stage-label">{t(s.labelKey)}</div>
-                    <div className="pc-stage-sub">{s.sub}</div>
+                    <div className="pc-stage-sub">{t(s.subKey)}</div>
                   </button>
                 ))}
               </div>
               {selectedStage && (
                 <div className="disclaimer-box" style={{ marginTop: 10 }}>
-                  <strong>{t(selectedStage.labelKey)} {selectedStage.sub}:</strong> {selectedStage.tip}
+                  <strong>{t(selectedStage.labelKey)} {t(selectedStage.subKey)}:</strong> {t(selectedStage.tipKey)}
                 </div>
               )}
             </div>
@@ -252,11 +252,11 @@ export default function ParentChild() {
                   {t('viewAll')} <ArrowRight size={13} />
                 </button>
               </div>
-              <p className="pc-section-desc">Guides for every family, every stage.</p>
+              <p className="pc-section-desc">{t('pcFamilyDesc')}</p>
               <div className="pc-family-guide">
                 <img src="/images/pc-father-kids.jpg" alt="Smiling father with children" />
                 <div className="pc-checklist">
-                  {['Healthy Communication', 'Listening Without Blame', 'Family Safety'].map(item => (
+                  {[t('pcCheck1'), t('pcCheck2'), t('pcCheck3')].map(item => (
                     <div key={item} className="pc-check-item">✅ {item}</div>
                   ))}
                 </div>
@@ -270,7 +270,7 @@ export default function ParentChild() {
                   {t('viewAll')} <ArrowRight size={13} />
                 </button>
               </div>
-              <p className="pc-section-desc">Teach respect, body autonomy, and safe vs unsafe secrets.</p>
+              <p className="pc-section-desc">{t('pcBoundariesDesc')}</p>
               <div className="pc-boundary-list">
                 {[
                   { label: t('physicalBoundaries'), id: 'pc_001' },
@@ -312,7 +312,7 @@ export default function ParentChild() {
           <div id="pc-sec-activities" className="pc-three-col">
             <div className="card pc-section-card">
               <div className="section-title" style={{ fontSize: 16, marginBottom: 6 }}>📅 {t('familyActivities')}</div>
-              <p className="pc-section-desc">Warm, everyday moments that help children feel safe opening up.</p>
+              <p className="pc-section-desc">{t('pcActivitiesDesc')}</p>
               <img
                 src="/images/pc-family-park.jpg"
                 alt="Family walking in park"
@@ -322,7 +322,7 @@ export default function ParentChild() {
 
             <div className="card pc-section-card">
               <div className="section-title" style={{ fontSize: 16, marginBottom: 6 }}>❓ {t('qaForParents')}</div>
-              <p className="pc-section-desc">Ask a parenting or child-safety question and see supportive guidance.</p>
+              <p className="pc-section-desc">{t('pcQaDesc')}</p>
               <button
                 type="button"
                 className="btn-primary"
@@ -336,7 +336,7 @@ export default function ParentChild() {
             <div className="card pc-section-card" style={{ background: 'linear-gradient(135deg, var(--purple-50), var(--pink-100))', textAlign: 'center' }}>
               <div style={{ fontSize: 32, marginBottom: 6 }}>🎧</div>
               <strong style={{ fontSize: 16, color: 'var(--purple-900)' }}>{t('needSupport')}</strong>
-              <p className="pc-section-desc">Our team & sample directory are here for you.</p>
+              <p className="pc-section-desc">{t('pcSupportDesc')}</p>
               <Link to="/get-help" className="btn-primary" style={{ marginTop: 'auto', width: '100%' }}>
                 {t('getHelp')} <ArrowRight size={14} />
               </Link>
@@ -355,22 +355,22 @@ export default function ParentChild() {
             </div>
             <form onSubmit={handleQaSubmit}>
               <div className="form-group">
-                <label className="form-label">Your question</label>
+                <label className="form-label">{t('yourQuestion')}</label>
                 <textarea
                   rows={3}
-                  placeholder="How do I start a calm conversation about body boundaries?"
+                  placeholder={t('qaPlaceholder')}
                   value={qaInput}
                   onChange={e => setQaInput(e.target.value)}
                   required
                 />
               </div>
               <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={qaLoading}>
-                {qaLoading ? '…' : 'Get Guidance'}
+                {qaLoading ? '…' : t('getGuidance')}
               </button>
             </form>
             {qaResponse && (
               <div className="disclaimer-box" style={{ marginTop: 16 }}>
-                <strong>Guidance:</strong>
+                <strong>{t('guidanceLabel')}</strong>
                 <p style={{ marginTop: 6 }}>{qaResponse.answer}</p>
               </div>
             )}

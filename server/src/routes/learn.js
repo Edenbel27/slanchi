@@ -100,9 +100,19 @@ router.get('/blog-posts', (req, res) => {
     postId: p.postId,
     title: pickLang(p.title, lang),
     author: pickLang(p.author, lang),
-    readTime: p.readTime,
+    readTime: pickLang(p.readTime, lang),
     excerpt: pickLang(p.excerpt, lang),
     body: pickLang(p.body, lang),
+    reflectionQuiz: p.reflectionQuiz
+      ? {
+          question: pickLang(p.reflectionQuiz.question, lang),
+          options: p.reflectionQuiz.options.map(option => ({
+            optionId: option.optionId,
+            text: pickLang(option.text, lang),
+            reflection: pickLang(option.reflection, lang),
+          })),
+        }
+      : null,
     publishedAt: p.publishedAt,
     isSynthetic: p.isSynthetic,
   }));

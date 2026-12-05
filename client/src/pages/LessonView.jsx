@@ -19,10 +19,10 @@ export default function LessonView() {
 
   const SIDEBAR_LINKS = [
     { label: t('whatIsGbv'), path: '/learn', icon: '🛡️' },
-    { label: 'GBV Basics', path: '/learn/topics/topic_001', icon: '📚' },
-    { label: 'Healthy Relationships', path: '/learn/topics/topic_002', icon: '💜' },
-    { label: 'Boundaries & Consent', path: '/learn/topics/topic_003', icon: '🔒' },
-    { label: 'Mental Health', path: '/learn/topics/topic_004', icon: '🧠' },
+    { label: t('topicGbvBasics'), path: '/learn/topics/topic_001', icon: '📚' },
+    { label: t('topicHealthyRel'), path: '/learn/topics/topic_002', icon: '💜' },
+    { label: t('topicBoundariesConsent'), path: '/learn/topics/topic_003', icon: '🔒' },
+    { label: t('mentalHealth'), path: '/learn/topics/topic_004', icon: '🧠' },
   ];
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export default function LessonView() {
   if (!lesson) {
     return (
       <PageLayout sidebar={<Sidebar title={t('learn')} links={SIDEBAR_LINKS} />}>
-        <p>Lesson not found.</p>
+        <p>{t('lessonNotFound')}</p>
       </PageLayout>
     );
   }
@@ -117,7 +117,7 @@ export default function LessonView() {
                       disabled={!answers[scenario.scenarioId] || submitting[scenario.scenarioId]}
                       onClick={() => handleAnswer(scenario.scenarioId)}
                     >
-                      {submitting[scenario.scenarioId] ? '…' : 'Check Answer'}
+                      {submitting[scenario.scenarioId] ? '…' : t('checkAnswer')}
                     </button>
                   )}
                   {result && (
@@ -140,11 +140,11 @@ export default function LessonView() {
 
         {lesson.relatedLessons?.length > 0 && (
           <div className="related-lessons">
-            <h3>Continue Learning</h3>
+            <h3>{t('continueLearning')}</h3>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {lesson.relatedLessons.map(id => (
                 <Link key={id} to={`/learn/lessons/${id}`} className="btn-secondary">
-                  Next Lesson <ArrowRight size={14} />
+                  {t('nextLesson')} <ArrowRight size={14} />
                 </Link>
               ))}
             </div>

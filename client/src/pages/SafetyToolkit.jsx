@@ -8,33 +8,19 @@ import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
 import './SafetyToolkit.css';
 
-const SAFETY_TIPS = [
-  'Trust your instincts — if something feels wrong, it matters.',
-  'Keep your personal information and passwords private.',
-  'Stay in well-lit and public places when moving alone.',
-  'Tell someone you trust about anything that makes you uncomfortable.',
-];
+const SAFETY_TIP_KEYS = ['pstTip1', 'pstTip2', 'pstTip3', 'pstTip4'];
 
 const CHECKLIST_ITEMS = [
-  'I know who to contact in an emergency.',
-  'I keep my devices and accounts secure.',
-  'I trust my gut feeling.',
-  'I have a safe place to go if needed.',
+  { id: 'chk_1', key: 'pstCheck1' },
+  { id: 'chk_2', key: 'pstCheck2' },
+  { id: 'chk_3', key: 'pstCheck3' },
+  { id: 'chk_4', key: 'pstCheck4' },
 ];
 
 const SELF_DEFENSE_STEPS = [
-  {
-    step: '1. Situational Awareness & Stance',
-    detail: 'Keep a balanced, shoulder-width stance with hands up near chest height — palms open, creating safe distance.',
-  },
-  {
-    step: '2. Strong Boundary Voice',
-    detail: 'Project a firm, clear voice ("Stop! Step back!") to draw attention and establish clear boundaries.',
-  },
-  {
-    step: '3. Break Hold & Move to Safety',
-    detail: 'Pull toward the weakest point of a grip (the thumb side) and immediately move toward people, light, or a safe exit.',
-  },
+  { stepKey: 'pstDefenseStep1Title', detailKey: 'pstDefenseStep1Detail' },
+  { stepKey: 'pstDefenseStep2Title', detailKey: 'pstDefenseStep2Detail' },
+  { stepKey: 'pstDefenseStep3Title', detailKey: 'pstDefenseStep3Detail' },
 ];
 
 export default function SafetyToolkit() {
@@ -61,10 +47,10 @@ export default function SafetyToolkit() {
   ];
 
   const QUICK_LINKS = [
-    { key: 'tips', icon: '🛡️', label: t('safetyTips'), desc: 'Learn how to stay safe in daily life.' },
-    { key: 'emergency', icon: '📞', label: t('emergencyContacts'), desc: 'Get help when you need it.' },
-    { key: 'selfdefense', icon: '🥋', label: t('selfDefenseBasics'), desc: 'Qualified instructor guidance.' },
-    { key: 'checklist', icon: '💻', label: t('onlineSafety'), desc: 'Stay safe & protect your plan.' },
+    { key: 'tips', icon: '🛡️', label: t('safetyTips'), desc: t('pstQuickTipsDesc') },
+    { key: 'emergency', icon: '📞', label: t('emergencyContacts'), desc: t('pstQuickEmergDesc') },
+    { key: 'selfdefense', icon: '🥋', label: t('selfDefenseBasics'), desc: t('pstQuickDefenseDesc') },
+    { key: 'checklist', icon: '💻', label: t('onlineSafety'), desc: t('pstQuickOnlineDesc') },
   ];
 
   useEffect(() => {
@@ -128,10 +114,10 @@ export default function SafetyToolkit() {
         sidebar={
           <Sidebar
             title={t('pstTitle')}
-            subtitle="Be aware. Stay safe."
+            subtitle={t('pstSidebarSub')}
             links={SIDEBAR_LINKS}
             onSelect={scrollToKey}
-            bottomNote="You are not alone. Your safety matters. 💜"
+            bottomNote={t('pstSidebarNote')}
           />
         }
       >
@@ -156,10 +142,10 @@ export default function SafetyToolkit() {
       sidebar={
         <Sidebar
           title={t('pstTitle')}
-          subtitle="Be aware. Stay safe."
+          subtitle={t('pstSidebarSub')}
           links={SIDEBAR_LINKS}
           onSelect={scrollToKey}
-          bottomNote="You are not alone. Your safety matters. 💜"
+          bottomNote={t('pstSidebarNote')}
         />
       }
     >
@@ -176,7 +162,7 @@ export default function SafetyToolkit() {
             <ReadAloudButton text={`${t('pstTitle')}. ${t('pstDesc')}`} />
           </div>
         </div>
-        <span className="hero-handwritten-tag">Stay Safe, Stay Strong ♥</span>
+        <span className="hero-handwritten-tag">{t('pstTagline')}</span>
         <img
           src="/images/pst-hero-stop.jpg"
           alt="Woman holding hand up in protective boundary"
@@ -186,7 +172,7 @@ export default function SafetyToolkit() {
 
       {/* Required Non-Victim-Blaming Disclaimer (SRS NFR-5.1) */}
       <div className="disclaimer-box" style={{ marginTop: 0, marginBottom: 18 }}>
-        💜 <strong>Important:</strong> Abuse is never the fault of the person experiencing it, and no strategy guarantees safety. These tools exist to support your choices.
+        💜 {t('pstImportantDisclaimer')}
       </div>
 
       {/* 4 Quick Links Row */}
@@ -208,15 +194,15 @@ export default function SafetyToolkit() {
         <div id="pst-sec-tips" className="card pst-section">
           <div className="section-header">
             <div className="section-title">📋 {t('safetyTips')}</div>
-            <ReadAloudButton compact text={SAFETY_TIPS.join(' ')} />
+            <ReadAloudButton compact text={SAFETY_TIP_KEYS.map(k => t(k)).join(' ')} />
           </div>
           <div className="pst-tips-content">
             <img src="/images/pst-girl-backpack.jpg" alt="Girl with backpack" className="pst-tips-img" />
             <ul className="pst-tips-list">
-              {SAFETY_TIPS.map(tip => (
-                <li key={tip} className="pst-tip-item">
+              {SAFETY_TIP_KEYS.map(key => (
+                <li key={key} className="pst-tip-item">
                   <CheckCircle size={16} color="var(--purple-600)" style={{ flexShrink: 0, marginTop: 2 }} />
-                  <span>{tip}</span>
+                  <span>{t(key)}</span>
                 </li>
               ))}
             </ul>
@@ -232,32 +218,32 @@ export default function SafetyToolkit() {
             <div className="pst-emergency-item" style={{ background: '#FEE2E2' }}>
               <span className="pst-emerg-icon">🚨</span>
               <div className="pst-emerg-info">
-                <strong>Emergency Services</strong>
-                <span>Police, Ambulance, Fire</span>
+                <strong>{t('emergServicesTitle')}</strong>
+                <span>{t('emergServicesSub')}</span>
               </div>
               <span className="pst-emerg-number">991 / 911</span>
             </div>
             <div className="pst-emergency-item" style={{ background: '#EDE9FE' }}>
               <span className="pst-emerg-icon">💜</span>
               <div className="pst-emerg-info">
-                <strong>Women's Support Helpline</strong>
-                <span>Sample 24/7 Helpline</span>
+                <strong>{t('womensHelplineTitle')}</strong>
+                <span>{t('womensHelplineSub')}</span>
               </div>
               <span className="pst-emerg-number">831</span>
             </div>
             <div className="pst-emergency-item" style={{ background: '#D1FAE5' }}>
               <span className="pst-emerg-icon">🛡️</span>
               <div className="pst-emerg-info">
-                <strong>Slanchi Support</strong>
-                <span>Online Prototype Help</span>
+                <strong>{t('slanchiSupportTitle')}</strong>
+                <span>{t('slanchiSupportSub')}</span>
               </div>
-              <Link to="/get-help" className="pst-emerg-cta">Get Help →</Link>
+              <Link to="/get-help" className="pst-emerg-cta">{t('getHelpArrow')}</Link>
             </div>
           </div>
 
           <div className="pst-quote-card card">
             <div className="pst-quote-heart">💜</div>
-            <p className="pst-quote-text font-script-note">You are stronger than you think ♥</p>
+            <p className="pst-quote-text font-script-note">{t('pstQuote')}</p>
           </div>
         </div>
       </div>
@@ -273,12 +259,12 @@ export default function SafetyToolkit() {
             <div className="pst-play-overlay">▶</div>
           </div>
           <strong className="pst-video-title">{t('basicSelfDefense')}</strong>
-          <span className="pst-video-duration">⏱ 3 min · Qualified Teacher Guide</span>
+          <span className="pst-video-duration">{t('pstDefenseDuration')}</span>
           <button type="button" className="btn-secondary" style={{ marginTop: 10, width: '100%' }} onClick={() => setShowSelfDefenseModal(true)}>
-            Open Teacher Guide <ArrowRight size={14} />
+            {t('openTeacherGuide')} <ArrowRight size={14} />
           </button>
           <div className="disclaimer-box" style={{ marginTop: 10, fontSize: 12 }}>
-            Self-defence training does not guarantee safety. Violence is never the fault of the person experiencing it.
+            {t('pstDefenseDisclaimer')}
           </div>
         </div>
 
@@ -286,33 +272,33 @@ export default function SafetyToolkit() {
           <div className="section-header">
             <div className="section-title">📋 {t('safetyChecklist')}</div>
           </div>
-          <p className="pst-checklist-desc">Check off your steps & build a private safety plan.</p>
+          <p className="pst-checklist-desc">{t('pstChecklistDesc')}</p>
           <div className="pst-checklist">
             {CHECKLIST_ITEMS.map(item => {
-              const checked = checkedItems.includes(item);
+              const checked = checkedItems.includes(item.id);
               return (
-                <button key={item} type="button" className="pst-check-item" onClick={() => toggleCheck(item)}>
+                <button key={item.id} type="button" className="pst-check-item" onClick={() => toggleCheck(item.id)}>
                   {checked ? <CheckCircle size={18} color="var(--purple-600)" /> : <Circle size={18} color="var(--gray-300)" />}
-                  <span style={{ color: checked ? 'var(--purple-700)' : 'var(--gray-700)', fontWeight: checked ? 700 : 500 }}>{item}</span>
+                  <span style={{ color: checked ? 'var(--purple-700)' : 'var(--gray-700)', fontWeight: checked ? 700 : 500 }}>{t(item.key)}</span>
                 </button>
               );
             })}
           </div>
           <form onSubmit={handleSavePlan} style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <input
-              placeholder="Safe place I can go (e.g., Sister's home)"
+              placeholder={t('safePlacePlaceholder')}
               value={planForm.safePlace}
               onChange={e => { setPlanSaved(false); setPlanForm(f => ({ ...f, safePlace: e.target.value })); }}
               style={{ fontSize: 12.5, padding: '8px 10px' }}
             />
             <input
-              placeholder="Trusted contact name / number"
+              placeholder={t('trustedContactPlaceholder')}
               value={planForm.trustedContact}
               onChange={e => { setPlanSaved(false); setPlanForm(f => ({ ...f, trustedContact: e.target.value })); }}
               style={{ fontSize: 12.5, padding: '8px 10px' }}
             />
             <button type="submit" className="btn-primary" style={{ width: '100%' }}>
-              {planSaved ? '✓ Saved Privately' : t('checkMySafety')} <ArrowRight size={15} />
+              {planSaved ? t('savedPrivately') : t('checkMySafety')} <ArrowRight size={15} />
             </button>
           </form>
         </div>
@@ -361,8 +347,8 @@ export default function SafetyToolkit() {
               <button className="modal-close" onClick={() => setShowSelfDefenseModal(false)}><X size={18} /></button>
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14, flexWrap: 'wrap' }}>
-              <span className="badge badge-purple">Instructor Coach Sara (Prototype Guide)</span>
-              <ReadAloudButton compact text={SELF_DEFENSE_STEPS.map(s => `${s.step}. ${s.detail}`).join(' ')} />
+              <span className="badge badge-purple">{t('instructorBadge')}</span>
+              <ReadAloudButton compact text={SELF_DEFENSE_STEPS.map(s => `${t(s.stepKey)}. ${t(s.detailKey)}`).join(' ')} />
             </div>
             <img
               src="/images/pst-self-defense.jpg"
@@ -371,14 +357,14 @@ export default function SafetyToolkit() {
             />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {SELF_DEFENSE_STEPS.map(s => (
-                <div key={s.step} className="card" style={{ padding: 14, background: 'var(--purple-50)' }}>
-                  <strong style={{ color: 'var(--purple-900)' }}>{s.step}</strong>
-                  <p style={{ fontSize: 13.5, color: 'var(--gray-700)', marginTop: 4 }}>{s.detail}</p>
+                <div key={s.stepKey} className="card" style={{ padding: 14, background: 'var(--purple-50)' }}>
+                  <strong style={{ color: 'var(--purple-900)' }}>{t(s.stepKey)}</strong>
+                  <p style={{ fontSize: 13.5, color: 'var(--gray-700)', marginTop: 4 }}>{t(s.detailKey)}</p>
                 </div>
               ))}
             </div>
             <div className="disclaimer-box">
-              For hands-on practice, seek a qualified local self-defence teacher. No technique guarantees safety, and violence is never your fault (SRS NFR-5.1).
+              {t('pstModalDefenseNote')}
             </div>
           </div>
         </div>
@@ -395,23 +381,23 @@ export default function SafetyToolkit() {
             {reportDone ? (
               <div style={{ textAlign: 'center', padding: '12px 0' }}>
                 <ShieldCheck size={42} color="var(--success)" style={{ margin: '0 auto 10px' }} />
-                <h3>Prototype Report Recorded</h3>
+                <h3>{t('prototypeReportRecorded')}</h3>
                 <p style={{ fontSize: 14, color: 'var(--gray-700)', marginTop: 8 }}>{reportDone.notice}</p>
-                <Link to="/get-help" className="btn-primary" style={{ marginTop: 16 }}>Go to Get Help</Link>
+                <Link to="/get-help" className="btn-primary" style={{ marginTop: 16 }}>{t('goToGetHelp')}</Link>
               </div>
             ) : (
               <form onSubmit={handleReportSubmit}>
-                <div className="synthetic-banner">⚠️ Prototype only — Slanchi is not an emergency reporting system</div>
+                <div className="synthetic-banner">{t('pstReportPrototypeBanner')}</div>
                 <div className="form-group">
-                  <label className="form-label">Concern Type</label>
+                  <label className="form-label">{t('concernType')}</label>
                   <select value={reportForm.category} onChange={e => setReportForm(f => ({ ...f, category: e.target.value }))}>
-                    <option>Harassment or Abuse</option>
-                    <option>Online Safety Concern</option>
-                    <option>Child Safety Concern</option>
+                    <option value="Harassment or Abuse">{t('concernHarassment')}</option>
+                    <option value="Online Safety Concern">{t('concernOnline')}</option>
+                    <option value="Child Safety Concern">{t('concernChild')}</option>
                   </select>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Details (please use demo/non-identifying text)</label>
+                  <label className="form-label">{t('reportDetailsLabel')}</label>
                   <textarea
                     rows={4}
                     value={reportForm.details}
@@ -419,7 +405,7 @@ export default function SafetyToolkit() {
                     required
                   />
                 </div>
-                <button type="submit" className="btn-primary" style={{ width: '100%' }}>Submit Prototype Report</button>
+                <button type="submit" className="btn-primary" style={{ width: '100%' }}>{t('submitPrototypeReport')}</button>
               </form>
             )}
           </div>

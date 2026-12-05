@@ -2,6 +2,68 @@
   display: flex;
   min-height: calc(100vh - 64px);
 }
+
+.page-sidebar-toggle {
+  position: fixed;
+  top: 76px;
+  left: 12px;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: white;
+  background: var(--purple-600);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+  transition: background 0.18s, transform 0.18s;
+}
+.page-sidebar-toggle:hover { background: var(--purple-700); transform: translateY(-1px); }
+.page-sidebar-toggle:focus-visible { outline: 3px solid var(--pink-400); outline-offset: 2px; }
+
+.page-sidebar-backdrop {
+  position: fixed;
+  inset: 64px 0 0;
+  z-index: 205;
+  width: 100%;
+  height: calc(100% - 64px);
+  padding: 0;
+  background: rgba(26, 18, 56, 0.32);
+  border: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+}
+.page-sidebar-backdrop.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.24s ease;
+}
+
+.page-sidebar-drawer {
+  position: fixed;
+  top: 64px;
+  bottom: 0;
+  left: 0;
+  z-index: 210;
+  width: min(280px, 86vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: white;
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform 0.28s ease, visibility 0s linear 0.28s;
+}
+.page-sidebar-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.28s ease;
+}
+
 .page-main {
   flex: 1;
   min-width: 0;
@@ -12,13 +74,27 @@
   margin: 0 auto;
   padding: 26px 24px 48px;
 }
-@media (max-width: 900px) {
-  .page-layout {
-    flex-direction: column;
+@media (max-width: 1100px) {
+  .page-content {
+    padding-top: 60px;
   }
 }
 @media (max-width: 768px) {
+  .page-sidebar-toggle {
+    top: 72px;
+    left: 10px;
+    width: 38px;
+    height: 38px;
+  }
   .page-content {
-    padding: 18px 14px 86px;
+    padding: 58px 14px 86px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-sidebar-toggle,
+  .page-sidebar-backdrop,
+  .page-sidebar-drawer {
+    transition: none;
   }
 }

@@ -7,8 +7,6 @@ export default function Sidebar({ title, subtitle, links = [], bottomNote, activ
   const { t } = useLang();
 
   return (
-    <>
-      {/* Desktop Sticky Sidebar */}
       <aside className="sidebar">
         <div className="sidebar-back">
           <Link to="/">← {t('backToHome')}</Link>
@@ -56,38 +54,5 @@ export default function Sidebar({ title, subtitle, links = [], bottomNote, activ
           </div>
         )}
       </aside>
-
-      {/* Mobile Horizontal Quick-Subnav Strip */}
-      {links.length > 0 && (
-        <div className="mobile-subnav" role="navigation" aria-label={title}>
-          {links.map((link, idx) => {
-            const isActive = activeKey ? link.key === activeKey : idx === 0 && location.pathname === link.path;
-            if (onSelect && link.key) {
-              return (
-                <button
-                  key={link.key || link.label}
-                  type="button"
-                  onClick={() => onSelect(link.key)}
-                  className={`mobile-subnav-pill ${isActive ? 'active' : ''}`}
-                >
-                  {link.icon && <span>{link.icon}</span>}
-                  <span>{link.label}</span>
-                </button>
-              );
-            }
-            return (
-              <Link
-                key={link.path + link.label}
-                to={link.path}
-                className={`mobile-subnav-pill ${location.pathname === link.path ? 'active' : ''}`}
-              >
-                {link.icon && <span>{link.icon}</span>}
-                <span>{link.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-    </>
   );
 }

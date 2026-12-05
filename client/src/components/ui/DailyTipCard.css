@@ -1,0 +1,79 @@
+.daily-tip-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  margin: 0 0 24px;
+  background: linear-gradient(135deg, #fff 0%, #fff7ed 100%);
+  border: 1px solid #fed7aa;
+}
+
+.daily-tip-content { display: flex; align-items: flex-start; gap: 14px; }
+
+.daily-tip-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  color: #c2410c;
+  background: #ffedd5;
+  border-radius: 50%;
+}
+
+.daily-tip-card h2 {
+  margin: 0 0 3px;
+  color: var(--purple-900);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.daily-tip-subtitle {
+  margin-bottom: 8px;
+  color: var(--gray-500);
+  font-size: 12.5px;
+}
+
+.daily-tip-copy {
+  color: var(--gray-700);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.daily-tip-card.has-illustration {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 100%;
+  min-height: 220px;
+  margin: 0;
+  padding: 16px 12px 12px 16px;
+  overflow: hidden;
+}
+
+.daily-tip-card.has-illustration .daily-tip-content {
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.daily-tip-card.has-illustration .daily-tip-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.daily-tip-card.has-illustration .daily-tip-illustration {
+  align-self: flex-end;
+  width: 106px;
+  height: 150px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: bottom right;
+  margin: 0 -7px -8px 0;
+}
+
+@media (max-width: 560px) {
+  .daily-tip-card.has-illustration { min-height: 190px; }
+  .daily-tip-card.has-illustration .daily-tip-illustration { width: 90px; height: 126px; }
+}

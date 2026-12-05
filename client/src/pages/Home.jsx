@@ -142,7 +142,7 @@ export default function Home() {
 
           <img
             src="/images/home-woman-immersed.png"
-            alt="Woman hugging herself calmly"
+            alt={t('heroWomanAlt')}
             className="hero-woman-immersed"
           />
         </div>
