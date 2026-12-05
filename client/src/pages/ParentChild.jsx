@@ -5,6 +5,7 @@ import api from '../services/api';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
+import publicAsset from '../utils/publicAsset';
 import './ParentChild.css';
 
 const GUIDE_CARDS = [
@@ -137,7 +138,7 @@ export default function ParentChild() {
           <>
             <section className="pc-hero" aria-labelledby="pc-hero-title">
               <img
-                src="/images/pc-mother-child.jpg"
+                src={publicAsset('/images/pc-mother-child.jpg')}
                 alt={t('pcFamilyPhotoAlt')}
                 className="pc-hero-photo"
               />
@@ -240,7 +241,7 @@ export default function ParentChild() {
                   </ul>
                 </div>
                 <figure className="pc-practice-photo">
-                  <img src="/images/pc-family-park.jpg" alt="" />
+                  <img src={publicAsset('/images/pc-family-park.jpg')} alt="" />
                   <figcaption>{t('pcPracticeNote')}</figcaption>
                 </figure>
               </section>

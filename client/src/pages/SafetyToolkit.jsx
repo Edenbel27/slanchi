@@ -6,6 +6,7 @@ import Sidebar from '../components/layout/Sidebar';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
+import publicAsset from '../utils/publicAsset';
 import './SafetyToolkit.css';
 
 const SAFETY_TIP_KEYS = ['pstTip1', 'pstTip2', 'pstTip3', 'pstTip4'];
@@ -64,7 +65,7 @@ const SELF_DEFENSE_VIDEOS = [
     titleKey: 'pstVideoAwarenessTitle',
     bodyKey: 'pstVideoAwarenessBody',
     duration: '57 min',
-    image: '/images/pst-hero-stop.jpg',
+    image: publicAsset('/images/pst-hero-stop.jpg'),
   },
   {
     id: 'physical-techniques',
@@ -72,7 +73,7 @@ const SELF_DEFENSE_VIDEOS = [
     titleKey: 'pstVideoPhysicalTitle',
     bodyKey: 'pstVideoPhysicalBody',
     duration: '61 min',
-    image: '/images/pst-self-defense.jpg',
+    image: publicAsset('/images/pst-self-defense.jpg'),
   },
 ];
 
@@ -226,7 +227,7 @@ export default function SafetyToolkit() {
         </div>
         <span className="hero-handwritten-tag">{t('pstTagline')}</span>
         <img
-          src="/images/pst-hero-stop.jpg"
+          src={publicAsset('/images/pst-hero-stop.jpg')}
           alt="Woman holding hand up in protective boundary"
           className="hero-banner-photo pst-hero-sketch"
         />
@@ -346,7 +347,7 @@ export default function SafetyToolkit() {
             <ReadAloudButton compact text={SAFETY_TIP_KEYS.map(k => t(k)).join(' ')} />
           </div>
           <div className="pst-tips-content">
-            <img src="/images/pst-girl-backpack.jpg" alt="Girl with backpack" className="pst-tips-img" />
+            <img src={publicAsset('/images/pst-girl-backpack.jpg')} alt="Girl with backpack" className="pst-tips-img" />
             <ul className="pst-tips-list">
               {SAFETY_TIP_KEYS.map(key => (
                 <li key={key} className="pst-tip-item">

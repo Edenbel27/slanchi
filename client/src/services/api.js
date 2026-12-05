@@ -37,7 +37,7 @@ api.interceptors.response.use(
       localStorage.removeItem('slanchi_user');
       localStorage.removeItem('herspace_token');
       localStorage.removeItem('herspace_user');
-      window.location.href = '/signin';
+      window.location.href = `${import.meta.env.BASE_URL}signin`;
     }
     return Promise.reject(err);
   }

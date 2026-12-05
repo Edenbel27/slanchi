@@ -7,6 +7,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useLang } from '../../context/LanguageContext';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
+import publicAsset from '../../utils/publicAsset';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -67,7 +68,7 @@ export default function Navbar() {
       ].filter(Boolean).join(' ')}>
         <div className="navbar-inner">
           <Link to="/" className="navbar-logo" onClick={() => setMobileMenuOpen(false)}>
-            <img className="navbar-logo-image" src="/images/slanchi-logo.png" alt="Slanchi" />
+            <img className="navbar-logo-image" src={publicAsset('/images/slanchi-logo.png')} alt="Slanchi" />
           </Link>
 
           <div className="navbar-links">

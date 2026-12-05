@@ -6,6 +6,7 @@ import api from '../services/api';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
+import publicAsset from '../utils/publicAsset';
 import './HerVoice.css';
 
 const CATEGORIES = [
@@ -298,7 +299,7 @@ export default function HerVoice() {
           </div>
           <div className="hv-hero-image-wrap">
             <img
-              src="/images/hervoice-hero.jpg"
+              src={publicAsset('/images/hervoice-hero.jpg')}
               alt={t('hvHeroImageAlt')}
               className="hv-hero-image"
             />

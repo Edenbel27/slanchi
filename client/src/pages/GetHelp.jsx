@@ -10,6 +10,7 @@ import Sidebar from '../components/layout/Sidebar';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
+import publicAsset from '../utils/publicAsset';
 import './GetHelp.css';
 
 const FAQ_KEYS = [
@@ -159,8 +160,8 @@ export default function GetHelp() {
           </div>
         </div>
         <div className="gh-professional-portraits" role="group" aria-label="Professional portraits">
-          <img src="/images/get-help-professional-1.jpg" alt="Portrait of a woman professional in a dark jacket" />
-          <img src="/images/get-help-professional-2.jpg" alt="Portrait of a smiling woman professional" />
+          <img src={publicAsset('/images/get-help-professional-1.jpg')} alt="Portrait of a woman professional in a dark jacket" />
+          <img src={publicAsset('/images/get-help-professional-2.jpg')} alt="Portrait of a smiling woman professional" />
         </div>
       </div>
 
@@ -289,7 +290,7 @@ export default function GetHelp() {
           <div className="section-title gh-section-title"><MessageSquare size={18} /> {t('talkToSomeone')}</div>
           <p className="gh-section-desc">{t('talkDesc')}</p>
           <img
-            src="/images/gh-talk-counselor.jpg"
+            src={publicAsset('/images/gh-talk-counselor.jpg')}
             alt="Mental health counselor listening warmly"
             className="gh-section-img"
           />

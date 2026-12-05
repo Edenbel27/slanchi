@@ -1,6 +1,7 @@
 import { ArrowDown } from 'lucide-react';
 import { useLang } from '../context/LanguageContext';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
+import publicAsset from '../utils/publicAsset';
 import './Home.css';
 
 export default function Home() {
@@ -28,7 +29,7 @@ export default function Home() {
 
         <div className="home-hero-img-wrap">
           <img
-            src="/images/home-woman.jpg"
+            src={publicAsset('/images/home-woman.jpg')}
             alt={t('heroWomanAlt')}
             className="hero-woman-immersed"
           />

@@ -5,6 +5,7 @@ import api from '../services/api';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
+import publicAsset from '../utils/publicAsset';
 import './RelationshipCheck.css';
 
 export default function RelationshipCheck() {
@@ -65,7 +66,7 @@ export default function RelationshipCheck() {
       <div className="rc-page">
         <section className="rc-hero" aria-labelledby="rc-hero-title">
           <img
-            src="/images/rc-hero.jpg"
+            src={publicAsset('/images/rc-hero.jpg')}
             alt="A couple sharing a quiet, supportive moment at sunset"
             className="rc-hero-photo"
           />
