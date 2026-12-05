@@ -37,20 +37,31 @@ export default function App() {
           <div className="app-shell">
             <Navbar />
             <Routes>
-              {/* Open educational & support-navigation routes (NFR-7.1, NFR-7.2: no account required) */}
+              {/* Public routes: Home, Learn, and account creation/sign-in */}
               <Route path="/" element={<Home />} />
               <Route path="/signin" element={<SignIn />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/signup" element={<Register />} />
               <Route path="/learn" element={<Learn />} />
               <Route path="/learn/topics/:topicId" element={<Learn />} />
               <Route path="/learn/lessons/:lessonId" element={<LessonView />} />
-              <Route path="/relationship-check" element={<RelationshipCheck />} />
-              <Route path="/hervoice" element={<HerVoice />} />
-              <Route path="/parent-child" element={<ParentChild />} />
-              <Route path="/safety-toolkit" element={<SafetyToolkit />} />
-              <Route path="/get-help" element={<GetHelp />} />
+              <Route path="/relationship-check" element={
+                <ProtectedRoute><RelationshipCheck /></ProtectedRoute>
+              } />
+              <Route path="/hervoice" element={
+                <ProtectedRoute><HerVoice /></ProtectedRoute>
+              } />
+              <Route path="/parent-child" element={
+                <ProtectedRoute><ParentChild /></ProtectedRoute>
+              } />
+              <Route path="/safety-toolkit" element={
+                <ProtectedRoute><SafetyToolkit /></ProtectedRoute>
+              } />
+              <Route path="/get-help" element={
+                <ProtectedRoute><GetHelp /></ProtectedRoute>
+              } />
 
-              {/* Optional account profile */}
+              {/* Account-required routes */}
               <Route path="/profile" element={
                 <ProtectedRoute><Profile /></ProtectedRoute>
               } />

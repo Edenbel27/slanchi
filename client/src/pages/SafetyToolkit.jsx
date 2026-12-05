@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, CheckCircle, Circle, X, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ChevronRight, CheckCircle, Circle, ExternalLink, Play, X, ShieldCheck } from 'lucide-react';
 import api from '../services/api';
 import Sidebar from '../components/layout/Sidebar';
 import PageLayout from '../components/layout/PageLayout';
@@ -17,10 +17,63 @@ const CHECKLIST_ITEMS = [
   { id: 'chk_4', key: 'pstCheck4' },
 ];
 
-const SELF_DEFENSE_STEPS = [
-  { stepKey: 'pstDefenseStep1Title', detailKey: 'pstDefenseStep1Detail' },
-  { stepKey: 'pstDefenseStep2Title', detailKey: 'pstDefenseStep2Detail' },
-  { stepKey: 'pstDefenseStep3Title', detailKey: 'pstDefenseStep3Detail' },
+const SAFETY_INSIGHTS = [
+  {
+    titleKey: 'pstProPlanTitle',
+    bodyKey: 'pstProPlanBody',
+    source: 'National Domestic Violence Hotline',
+    href: 'https://www.thehotline.org/plan-for-safety/',
+  },
+  {
+    titleKey: 'pstProClassTitle',
+    bodyKey: 'pstProClassBody',
+    source: 'ESD Global',
+    href: 'https://powerxyz.wixsite.com/esd-global/esd-resources',
+  },
+];
+
+const DAILY_KIT_GROUPS = [
+  {
+    titleKey: 'pstKitTravelTitle',
+    items: [
+      { id: 'phone', key: 'pstKitPhone' },
+      { id: 'public-place', key: 'pstKitPlace' },
+      { id: 'check-in', key: 'pstKitCheckIn' },
+    ],
+  },
+  {
+    titleKey: 'pstKitHomeTitle',
+    items: [
+      { id: 'essentials', key: 'pstKitEssentials' },
+      { id: 'support-person', key: 'pstKitTrusted' },
+    ],
+  },
+  {
+    titleKey: 'pstKitDigitalTitle',
+    items: [
+      { id: 'safe-device', key: 'pstKitDevice' },
+      { id: 'location', key: 'pstKitLocation' },
+    ],
+  },
+];
+
+const SELF_DEFENSE_VIDEOS = [
+  {
+    id: 'three-as',
+    youtubeId: 'nnLc84kH9YM',
+    titleKey: 'pstVideoAwarenessTitle',
+    bodyKey: 'pstVideoAwarenessBody',
+    duration: '57 min',
+    image: '/images/pst-hero-stop.jpg',
+  },
+  {
+    id: 'physical-techniques',
+    youtubeId: 'skSXRjSQqSU',
+    titleKey: 'pstVideoPhysicalTitle',
+    bodyKey: 'pstVideoPhysicalBody',
+    duration: '61 min',
+    image: '/images/pst-self-defense.jpg',
+  },
 ];
 
 export default function SafetyToolkit() {
@@ -32,25 +85,28 @@ export default function SafetyToolkit() {
   const [checkedItems, setCheckedItems] = useState([]);
   const [planForm, setPlanForm] = useState({ safePlace: '', trustedContact: '', codeWord: '' });
   const [planSaved, setPlanSaved] = useState(false);
+  const [dailyKitChecked, setDailyKitChecked] = useState([]);
 
-  const [showSelfDefenseModal, setShowSelfDefenseModal] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportForm, setReportForm] = useState({ category: 'Harassment or Abuse', details: '', anonymous: true });
   const [reportDone, setReportDone] = useState(null);
 
   const SIDEBAR_LINKS = [
+    { key: 'professional', label: t('pstProfessionalPosts'), icon: '📚' },
+    { key: 'daily-kit', label: t('pstDailyKit'), icon: '🎒' },
     { key: 'tips', label: t('safetyTips'), icon: '💡' },
     { key: 'emergency', label: t('emergencyContacts'), icon: '📞' },
-    { key: 'selfdefense', label: t('selfDefenseBasics'), icon: '🥋' },
+    { key: 'selfdefense', label: t('selfDefenseBasics'), icon: '🎥' },
     { key: 'checklist', label: t('safetyChecklist'), icon: '📋' },
     { key: 'report', label: t('reportAbuse'), icon: '🚩' },
   ];
 
   const QUICK_LINKS = [
-    { key: 'tips', icon: '🛡️', label: t('safetyTips'), desc: t('pstQuickTipsDesc') },
+    { key: 'professional', icon: '📚', label: t('pstProfessionalPosts'), desc: t('pstQuickTipsDesc') },
+    { key: 'daily-kit', icon: '🎒', label: t('pstDailyKit'), desc: t('pstQuickOnlineDesc') },
+    { key: 'selfdefense', icon: '🎥', label: t('selfDefenseBasics'), desc: t('pstQuickDefenseDesc') },
     { key: 'emergency', icon: '📞', label: t('emergencyContacts'), desc: t('pstQuickEmergDesc') },
-    { key: 'selfdefense', icon: '🥋', label: t('selfDefenseBasics'), desc: t('pstQuickDefenseDesc') },
-    { key: 'checklist', icon: '💻', label: t('onlineSafety'), desc: t('pstQuickOnlineDesc') },
   ];
 
   useEffect(() => {
@@ -84,6 +140,10 @@ export default function SafetyToolkit() {
     setCheckedItems(prev => (prev.includes(item) ? prev.filter(x => x !== item) : [...prev, item]));
   }
 
+  function toggleDailyKitItem(item) {
+    setDailyKitChecked(prev => (prev.includes(item) ? prev.filter(x => x !== item) : [...prev, item]));
+  }
+
   async function handleSavePlan(e) {
     e?.preventDefault();
     try {
@@ -111,6 +171,7 @@ export default function SafetyToolkit() {
   if (selectedSection) {
     return (
       <PageLayout
+        className="pst-page-layout"
         sidebar={
           <Sidebar
             title={t('pstTitle')}
@@ -139,6 +200,7 @@ export default function SafetyToolkit() {
 
   return (
     <PageLayout
+      className="pst-page-layout"
       sidebar={
         <Sidebar
           title={t('pstTitle')}
@@ -189,6 +251,93 @@ export default function SafetyToolkit() {
         ))}
       </div>
 
+      <section id="pst-sec-professional" className="pst-professionals" aria-labelledby="pst-professional-title">
+        <div className="pst-resource-heading">
+          <span className="pst-eyebrow">{t('pstProfessionalEyebrow')}</span>
+          <h2 id="pst-professional-title">{t('pstProfessionalPosts')}</h2>
+          <p>{t('pstProfessionalIntro')}</p>
+        </div>
+        <div className="pst-professional-grid">
+          {SAFETY_INSIGHTS.map(insight => (
+            <article key={insight.titleKey} className="card pst-professional-card">
+              <span className="pst-source-label">{insight.source}</span>
+              <h3>{t(insight.titleKey)}</h3>
+              <p>{t(insight.bodyKey)}</p>
+              <a href={insight.href} target="_blank" rel="noopener noreferrer">
+                {t('pstReadSource')} <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="pst-sec-daily-kit" className="card pst-daily-kit pst-section" aria-labelledby="pst-daily-kit-title">
+        <div className="pst-resource-heading pst-daily-kit-heading">
+          <div>
+            <span className="pst-eyebrow">{t('pstKitEyebrow')}</span>
+            <h2 id="pst-daily-kit-title">{t('pstDailyKit')}</h2>
+            <p>{t('pstDailyKitDesc')}</p>
+          </div>
+          <span className="pst-kit-progress" aria-live="polite">
+            {t('pstKitProgress', { checked: dailyKitChecked.length, total: DAILY_KIT_GROUPS.reduce((count, group) => count + group.items.length, 0) })}
+          </span>
+        </div>
+        <div className="pst-kit-grid">
+          {DAILY_KIT_GROUPS.map(group => (
+            <div key={group.titleKey} className="pst-kit-group">
+              <h3>{t(group.titleKey)}</h3>
+              {group.items.map(item => {
+                const checked = dailyKitChecked.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="pst-kit-item"
+                    aria-pressed={checked}
+                    onClick={() => toggleDailyKitItem(item.id)}
+                  >
+                    {checked
+                      ? <CheckCircle size={17} aria-hidden="true" />
+                      : <Circle size={17} aria-hidden="true" />}
+                    <span>{t(item.key)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="pst-sec-selfdefense" className="pst-videos-section" aria-labelledby="pst-videos-title">
+        <div className="pst-resource-heading">
+          <span className="pst-eyebrow">{t('pstVideoEyebrow')}</span>
+          <h2 id="pst-videos-title">{t('pstVideoLessons')}</h2>
+          <p>{t('pstVideosIntro')}</p>
+        </div>
+        <div className="pst-video-grid">
+          {SELF_DEFENSE_VIDEOS.map(video => (
+            <article key={video.id} className="card pst-video-resource">
+              <button
+                type="button"
+                className="pst-video-tile"
+                onClick={() => setActiveVideo(video)}
+                aria-label={`${t('pstPlayVideo')}: ${t(video.titleKey)}`}
+              >
+                <span className="pst-video-image">
+                  <img src={video.image} alt="" />
+                  <span className="pst-video-play"><Play size={20} fill="currentColor" aria-hidden="true" /></span>
+                </span>
+                <span className="pst-video-meta">ESD Global · {video.duration}</span>
+                <strong>{t(video.titleKey)}</strong>
+                <span className="pst-video-description">{t(video.bodyKey)}</span>
+                <span className="pst-video-action">{t('pstPlayVideo')} <ArrowRight size={14} aria-hidden="true" /></span>
+              </button>
+            </article>
+          ))}
+        </div>
+        <p className="pst-video-safety-note">{t('pstVideoSafetyNote')}</p>
+      </section>
+
       {/* Safety Tips + Emergency Contacts */}
       <div className="pst-two-col">
         <div id="pst-sec-tips" className="card pst-section">
@@ -215,7 +364,7 @@ export default function SafetyToolkit() {
               <div className="section-title">📞 {t('emergencyContacts')}</div>
               <span className="badge badge-sample">{t('sampleLabel')}</span>
             </div>
-            <div className="pst-emergency-item" style={{ background: '#FEE2E2' }}>
+            <div className="pst-emergency-item pst-emergency-alert">
               <span className="pst-emerg-icon">🚨</span>
               <div className="pst-emerg-info">
                 <strong>{t('emergServicesTitle')}</strong>
@@ -223,7 +372,7 @@ export default function SafetyToolkit() {
               </div>
               <span className="pst-emerg-number">991 / 911</span>
             </div>
-            <div className="pst-emergency-item" style={{ background: 'var(--brand-wash)' }}>
+            <div className="pst-emergency-item pst-emergency-helpline">
               <span className="pst-emerg-icon">💜</span>
               <div className="pst-emerg-info">
                 <strong>{t('womensHelplineTitle')}</strong>
@@ -231,7 +380,7 @@ export default function SafetyToolkit() {
               </div>
               <span className="pst-emerg-number">831</span>
             </div>
-            <div className="pst-emergency-item" style={{ background: '#D1FAE5' }}>
+            <div className="pst-emergency-item pst-emergency-support">
               <span className="pst-emerg-icon">🛡️</span>
               <div className="pst-emerg-info">
                 <strong>{t('slanchiSupportTitle')}</strong>
@@ -248,26 +397,8 @@ export default function SafetyToolkit() {
         </div>
       </div>
 
-      {/* Self-Defense + Safety Checklist & Plan + Report Abuse */}
-      <div className="pst-three-col">
-        <div id="pst-sec-selfdefense" className="card pst-section">
-          <div className="section-header">
-            <div className="section-title">🥋 {t('selfDefenseBasics')}</div>
-          </div>
-          <div className="pst-video-card" onClick={() => setShowSelfDefenseModal(true)}>
-            <img src="/images/pst-self-defense.jpg" alt="Self-defense instructor stance" className="pst-video-thumb" />
-            <div className="pst-play-overlay">▶</div>
-          </div>
-          <strong className="pst-video-title">{t('basicSelfDefense')}</strong>
-          <span className="pst-video-duration">{t('pstDefenseDuration')}</span>
-          <button type="button" className="btn-secondary" style={{ marginTop: 10, width: '100%' }} onClick={() => setShowSelfDefenseModal(true)}>
-            {t('openTeacherGuide')} <ArrowRight size={14} />
-          </button>
-          <div className="disclaimer-box" style={{ marginTop: 10, fontSize: 12 }}>
-            {t('pstDefenseDisclaimer')}
-          </div>
-        </div>
-
+      {/* Safety Checklist & Plan + Report Abuse */}
+      <div className="pst-tool-row">
         <div id="pst-sec-checklist" className="card pst-section">
           <div className="section-header">
             <div className="section-title">📋 {t('safetyChecklist')}</div>
@@ -338,34 +469,39 @@ export default function SafetyToolkit() {
         </div>
       )}
 
-      {/* Self-Defence Teacher Guide Modal */}
-      {showSelfDefenseModal && (
-        <div className="modal-overlay" onClick={() => setShowSelfDefenseModal(false)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
+      {activeVideo && (
+        <div className="modal-overlay" onClick={() => setActiveVideo(null)}>
+          <div
+            className="modal-box pst-video-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pst-video-dialog-title"
+            onClick={e => e.stopPropagation()}
+          >
             <div className="modal-header">
-              <h2>🥋 {t('basicSelfDefense')}</h2>
-              <button className="modal-close" onClick={() => setShowSelfDefenseModal(false)}><X size={18} /></button>
+              <h2 id="pst-video-dialog-title">{t(activeVideo.titleKey)}</h2>
+              <button type="button" className="modal-close" aria-label={t('pstCloseVideo')} onClick={() => setActiveVideo(null)}>
+                <X size={18} />
+              </button>
             </div>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14, flexWrap: 'wrap' }}>
-              <span className="badge badge-purple">{t('instructorBadge')}</span>
-              <ReadAloudButton compact text={SELF_DEFENSE_STEPS.map(s => `${t(s.stepKey)}. ${t(s.detailKey)}`).join(' ')} />
+            <div className="pst-video-frame">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?rel=0`}
+                title={t(activeVideo.titleKey)}
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
             </div>
-            <img
-              src="/images/pst-self-defense.jpg"
-              alt="Self-defense stance"
-              style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 'var(--radius-md)', marginBottom: 14 }}
-            />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {SELF_DEFENSE_STEPS.map(s => (
-                <div key={s.stepKey} className="card" style={{ padding: 14, background: 'var(--purple-50)' }}>
-                  <strong style={{ color: 'var(--purple-900)' }}>{t(s.stepKey)}</strong>
-                  <p style={{ fontSize: 13.5, color: 'var(--gray-700)', marginTop: 4 }}>{t(s.detailKey)}</p>
-                </div>
-              ))}
-            </div>
-            <div className="disclaimer-box">
-              <strong>{t('pstQualifiedCriteriaTitle')}</strong> {t('pstQualifiedCriteriaDesc')} {t('pstModalDefenseNote')}
-            </div>
+            <p className="pst-video-safety-note">{t('pstVideoSafetyNote')}</p>
+            <a
+              className="pst-video-external"
+              href={`https://www.youtube.com/watch?v=${activeVideo.youtubeId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('pstOpenVideoSource')} <ExternalLink size={14} aria-hidden="true" />
+            </a>
           </div>
         </div>
       )}

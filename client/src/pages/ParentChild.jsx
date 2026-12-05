@@ -1,382 +1,308 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, X, CheckCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, X } from 'lucide-react';
 import api from '../services/api';
-import Sidebar from '../components/layout/Sidebar';
 import PageLayout from '../components/layout/PageLayout';
 import ReadAloudButton from '../components/ui/ReadAloudButton';
 import { useLang } from '../context/LanguageContext';
 import './ParentChild.css';
 
-const GROWTH_STAGES = [
-  { labelKey: 'earlyChildhood', subKey: 'stageEarlySub', emoji: '👧', tipKey: 'stageEarlyTip' },
-  { labelKey: 'preteen', subKey: 'stagePreteenSub', emoji: '👩‍🦱', tipKey: 'stagePreteenTip' },
-  { labelKey: 'teenage', subKey: 'stageTeenSub', emoji: '👩', tipKey: 'stageTeenTip' },
-  { labelKey: 'youngAdult', subKey: 'stageAdultSub', emoji: '🧑', tipKey: 'stageAdultTip' },
+const GUIDE_CARDS = [
+  { articleId: 'pc_001', descriptionKey: 'pcGuideBodyDesc', icon: '🫶', tone: 'body' },
+  { articleId: 'pc_002', descriptionKey: 'pcGuideSecretsDesc', icon: '✨', tone: 'secrets' },
+  { articleId: 'pc_003', descriptionKey: 'pcGuideTrustedDesc', icon: '👥', tone: 'trusted' },
+  { articleId: 'pc_004', descriptionKey: 'pcGuideConversationDesc', icon: '💬', tone: 'talk' },
 ];
+const FEATURE_ARTICLE_ID = 'pc_005';
+const RESPONSE_STEP_KEYS = [
+  'pcResponseListen',
+  'pcResponseReassure',
+  'pcResponseAvoid',
+  'pcResponseSupport',
+];
+const PRACTICE_PHRASE_KEYS = ['pcPhraseStop', 'pcPhraseSecret', 'pcPhraseHelp'];
 
 export default function ParentChild() {
   const { t, lang } = useLang();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeAudience, setActiveAudience] = useState('all');
+  const [articlesError, setArticlesError] = useState(false);
+  const [articleError, setArticleError] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState(null);
-  const [selectedStage, setSelectedStage] = useState(null);
   const [showQaModal, setShowQaModal] = useState(false);
   const [qaInput, setQaInput] = useState('');
   const [qaResponse, setQaResponse] = useState(null);
   const [qaLoading, setQaLoading] = useState(false);
-
-  const SIDEBAR_LINKS = [
-    { key: 'tips', label: t('parentingTips'), icon: '💬' },
-    { key: 'stages', label: t('growthStages'), icon: '🌱' },
-    { key: 'boundaries', label: t('settingBoundaries'), icon: '🛡️' },
-    { key: 'lessons', label: t('allArticles'), icon: '💜' },
-    { key: 'activities', label: t('familyActivities'), icon: '📅' },
-  ];
-
-  const AUDIENCE_TABS = [
-    { labelKey: 'allTopics', value: 'all', icon: '✨' },
-    { labelKey: 'forParents', value: 'caregiver', icon: '👨‍👩‍👧' },
-    { labelKey: 'forDaughters', value: 'child', icon: '👧' },
-    { labelKey: 'forBoys', value: 'boys', icon: '👦' },
-    { labelKey: 'familyGuide', value: 'family', icon: '📖' },
-  ];
+  const [qaError, setQaError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
+    setArticlesError(false);
     Promise.all([
       api.get('/parent-child/topics/pc_topic_child/articles'),
       api.get('/parent-child/topics/pc_topic_caregiver/articles'),
     ])
-      .then(([childRes, careRes]) => {
-        setArticles([...(careRes.data.data.articles || []), ...(childRes.data.data.articles || [])]);
+      .then(([childRes, caregiverRes]) => {
+        if (!cancelled) {
+          setArticles([
+            ...(caregiverRes.data.data.articles || []),
+            ...(childRes.data.data.articles || []),
+          ]);
+        }
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) {
+          setArticles([]);
+          setArticlesError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, [lang]);
 
   async function openArticle(articleId) {
+    setArticleError(false);
     try {
       const res = await api.get(`/parent-child/articles/${articleId}`);
       setSelectedArticle(res.data.data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {}
+    } catch {
+      setArticleError(true);
+    }
   }
 
   async function handleQaSubmit(e) {
     e.preventDefault();
     if (!qaInput.trim()) return;
     setQaLoading(true);
+    setQaError(false);
     try {
       const res = await api.post('/parent-child/questions', { question: qaInput });
       setQaResponse(res.data.data);
       setQaInput('');
-    } catch {}
-    finally { setQaLoading(false); }
+    } catch {
+      setQaError(true);
+    } finally {
+      setQaLoading(false);
+    }
   }
 
-  const filteredArticles = articles.filter(a => {
-    if (activeAudience === 'all' || activeAudience === 'family') return true;
-    if (activeAudience === 'boys') return a.audience === 'child';
-    return a.audience === activeAudience;
-  });
-
-  function handleSidebarSelect(key) {
-    setSelectedArticle(null);
-    setTimeout(() => {
-      document.getElementById(`pc-sec-${key}`)?.scrollIntoView({ behavior: 'smooth' });
-    }, 50);
-  }
+  const guideCards = GUIDE_CARDS.map(guide => ({
+    ...guide,
+    article: articles.find(article => article.articleId === guide.articleId),
+  }));
+  const featureArticle = articles.find(article => article.articleId === FEATURE_ARTICLE_ID);
+  const moreArticles = articles.filter(article =>
+    article.articleId !== FEATURE_ARTICLE_ID &&
+    !GUIDE_CARDS.some(guide => guide.articleId === article.articleId)
+  );
 
   return (
-    <PageLayout
-      sidebar={
-        <Sidebar
-          title={t('pcTitle')}
-          subtitle={t('pcSidebarSub')}
-          links={SIDEBAR_LINKS}
-          onSelect={handleSidebarSelect}
-          bottomNote={t('pcSidebarNote')}
-        />
-      }
-    >
-      {/* Hero matching photo_9 */}
-      <div className="hero-banner pc-hero">
-        <div className="hero-content">
-          <h1 className="hero-title">{t('pcTitle')}</h1>
-          <p className="hero-subtitle">{t('pcTagline')}</p>
-          <p className="hero-desc">{t('pcDesc')}</p>
-          <div className="hero-actions">
-            <button type="button" className="btn-primary" onClick={() => openArticle('pc_006')}>
-              {t('motherDaughterLesson')} <ArrowRight size={16} />
-            </button>
-            <ReadAloudButton text={`${t('pcTitle')}. ${t('pcDesc')}`} />
-          </div>
-        </div>
-        <span className="hero-handwritten-tag">{t('pcTagline')}</span>
-        <img
-          src="/images/pc-hero.jpg"
-          alt="Smiling mother hugging children"
-          className="hero-banner-photo"
-        />
-      </div>
-
-      {/* Audience tabs */}
-      <div className="pc-tabs">
-        {AUDIENCE_TABS.map(tab => (
-          <button
-            key={tab.labelKey}
-            type="button"
-            className={`pc-tab ${activeAudience === tab.value ? 'active' : ''}`}
-            onClick={() => { setActiveAudience(tab.value); setSelectedArticle(null); }}
-          >
-            <span>{tab.icon}</span>
-            <span>{t(tab.labelKey)}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Article Detail View */}
-      {selectedArticle ? (
-        <div className="card pc-article-detail">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-            <button type="button" className="back-link" style={{ marginBottom: 0 }} onClick={() => setSelectedArticle(null)}>
-              ← {t('back')}
-            </button>
-            <ReadAloudButton
-              text={`${selectedArticle.title}. ${selectedArticle.body}. ${(selectedArticle.keyMessages || []).join('. ')}`}
-            />
-          </div>
-
-          <h2 className="pc-article-title">{selectedArticle.title}</h2>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-            <span className={`badge ${selectedArticle.audience === 'child' ? 'badge-pink' : 'badge-purple'}`}>
-              {selectedArticle.audience === 'child' ? t('forDaughters') : t('forParents')}
-            </span>
-            {selectedArticle.ageGroup && <span className="badge badge-green">{selectedArticle.ageGroup}</span>}
-          </div>
-
-          <p className="pc-article-body">{selectedArticle.body}</p>
-
-          {selectedArticle.keyMessages?.length > 0 && (
-            <div className="pc-key-messages">
-              <h3>{t('keyMessages')}</h3>
-              {selectedArticle.keyMessages.map((msg, i) => (
-                <div key={i} className="pc-key-msg">
-                  <CheckCircle size={16} color="var(--purple-600)" style={{ flexShrink: 0 }} />
-                  <span>{msg}</span>
-                </div>
-              ))}
+    <PageLayout className="pc-page-layout">
+      <div className="pc-page">
+        {selectedArticle ? (
+          <article className="card pc-article-detail">
+            <div className="pc-article-toolbar">
+              <button
+                type="button"
+                className="pc-back-link"
+                onClick={() => setSelectedArticle(null)}
+              >
+                ← {t('back')}
+              </button>
+              <ReadAloudButton
+                text={`${selectedArticle.title}. ${selectedArticle.body}. ${(selectedArticle.keyMessages || []).join('. ')}`}
+              />
             </div>
-          )}
-
-          <div className="disclaimer-box">
-            {t('pcChildSafeDisclaimer')}
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Highlighted Mother & Daughter Conversation Banner (Pitch Script 2:51) */}
-          <div className="card pc-featured-story">
-            <img src="/images/pc-mother-child.jpg" alt="Mother smiling with child" className="pc-featured-img" />
-            <div className="pc-featured-copy">
-              <span className="badge badge-pink" style={{ marginBottom: 6 }}>{t('featuredGuidedLesson')}</span>
-              <h3>{t('pcFeaturedQuote')}</h3>
-              <p>{t('pcFeaturedDesc')}</p>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
-                <button type="button" className="btn-primary" onClick={() => openArticle('pc_006')}>
-                  {t('openLesson')} <ArrowRight size={15} />
-                </button>
-                <ReadAloudButton compact text={t('pcFeaturedQuote')} />
-              </div>
-            </div>
-          </div>
-
-          {/* Parenting Tips + Growth Stages (matching photo_9) */}
-          <div className="pc-two-col">
-            <div id="pc-sec-tips" className="card pc-section-card">
-              <div className="section-header">
-                <div className="section-title">📚 {t('parentingTips')}</div>
-                <button type="button" className="btn-ghost" onClick={() => openArticle('pc_004')}>
-                  {t('viewAll')} <ArrowRight size={13} />
-                </button>
-              </div>
-              <p className="pc-section-desc">{t('pcTipsDesc')}</p>
-              <div className="pc-article-thumb" onClick={() => openArticle('pc_004')}>
-                <img src="/images/pc-mother-son.jpg" alt="Mother talking with child" />
-                <div className="pc-article-thumb-info">
-                  <strong>{t('pcFeaturedTipTitle')}</strong>
-                  <p>{t('pcFeaturedTipDesc')}</p>
-                  <div className="pc-article-meta">{t('pcFeaturedTipMeta')}</div>
-                </div>
-                <button type="button" className="pc-article-arrow" aria-label="Open article">
-                  <ArrowRight size={15} />
-                </button>
-              </div>
-            </div>
-
-            <div id="pc-sec-stages" className="card pc-section-card">
-              <div className="section-header">
-                <div className="section-title">🌱 {t('growthStages')}</div>
-              </div>
-              <p className="pc-section-desc">{t('pcStagesDesc')}</p>
-              <div className="pc-stages-grid">
-                {GROWTH_STAGES.map(s => (
-                  <button
-                    key={s.labelKey}
-                    type="button"
-                    className={`pc-stage-card ${selectedStage?.labelKey === s.labelKey ? 'active' : ''}`}
-                    onClick={() => setSelectedStage(s)}
-                  >
-                    <div className="pc-stage-emoji">{s.emoji}</div>
-                    <div className="pc-stage-label">{t(s.labelKey)}</div>
-                    <div className="pc-stage-sub">{t(s.subKey)}</div>
-                  </button>
+            <h1 className="pc-article-title">{selectedArticle.title}</h1>
+            {selectedArticle.ageGroup && <span className="pc-age-label">{selectedArticle.ageGroup}</span>}
+            <p className="pc-article-body">{selectedArticle.body}</p>
+            {selectedArticle.keyMessages?.length > 0 && (
+              <div className="pc-key-messages">
+                <h2>{t('keyMessages')}</h2>
+                {selectedArticle.keyMessages.map((message, index) => (
+                  <div key={index} className="pc-key-msg">
+                    <CheckCircle size={16} aria-hidden="true" />
+                    <span>{message}</span>
+                  </div>
                 ))}
               </div>
-              {selectedStage && (
-                <div className="disclaimer-box" style={{ marginTop: 10 }}>
-                  <strong>{t(selectedStage.labelKey)} {t(selectedStage.subKey)}:</strong> {t(selectedStage.tipKey)}
+            )}
+            <div className="disclaimer-box">{t('pcChildSafeDisclaimer')}</div>
+          </article>
+        ) : (
+          <>
+            <section className="pc-hero" aria-labelledby="pc-hero-title">
+              <img
+                src="/images/pc-mother-child.jpg"
+                alt={t('pcFamilyPhotoAlt')}
+                className="pc-hero-photo"
+              />
+              <div className="pc-hero-content">
+                <span className="pc-hero-eyebrow">{t('pcTagline')}</span>
+                <h1 id="pc-hero-title">{t('pcGuideTitle')}</h1>
+                <p>{t('pcDesc')}</p>
+                <div className="pc-hero-actions">
+                  <button
+                    type="button"
+                    className="pc-hero-cta"
+                    onClick={() => document.getElementById('pc-learning-path')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    {t('pcExploreGuides')} <ArrowRight size={16} />
+                  </button>
+                  <ReadAloudButton text={`${t('pcGuideTitle')}. ${t('pcDesc')}`} />
+                </div>
+              </div>
+              <div className="pc-hero-photo-note">
+                <CheckCircle size={16} aria-hidden="true" />
+                <span>{t('pcPhotoNote')}</span>
+              </div>
+            </section>
+
+            {articleError && <p className="pc-inline-error" role="alert">{t('pcArticleError')}</p>}
+
+            <div className="pc-content">
+              <section id="pc-learning-path" className="pc-learning-section" aria-labelledby="pc-learning-title">
+                <div className="pc-learning-heading">
+                  <span className="pc-section-kicker">{t('pcTagline')}</span>
+                  <h2 id="pc-learning-title">{t('pcLearningTitle')}</h2>
+                  <p>{t('pcLearningIntro')}</p>
+                </div>
+                <div className="pc-path-layout">
+                  <div className="pc-topic-grid">
+                    {loading && <div className="pc-guides-state" role="status">{t('loading')}</div>}
+                    {!loading && articlesError && (
+                      <p className="pc-guides-state pc-inline-error" role="alert">{t('pcGuidesError')}</p>
+                    )}
+                    {!loading && !articlesError && guideCards.map(guide => guide.article && (
+                      <button
+                        key={guide.articleId}
+                        type="button"
+                        className="pc-topic-card"
+                        onClick={() => openArticle(guide.articleId)}
+                      >
+                        <span className={`pc-topic-art pc-topic-art-${guide.tone}`} aria-hidden="true">
+                          {guide.icon}
+                        </span>
+                        <span className="pc-age-label">{guide.article.ageGroup}</span>
+                        <span className="pc-topic-title">{guide.article.title}</span>
+                        <span className="pc-topic-description">{t(guide.descriptionKey)}</span>
+                        <ArrowRight className="pc-topic-arrow" size={17} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+
+                  <aside className="pc-caregiver-card">
+                    <div className="pc-caregiver-art" aria-hidden="true"><CheckCircle size={30} /></div>
+                    <div className="pc-caregiver-content">
+                      <span className="pc-caregiver-kicker">{t('featuredGuidedLesson')}</span>
+                      <h2>{featureArticle?.title || t('pcFeaturedQuote')}</h2>
+                      <p>{t('pcGuideDisclosureDesc')}</p>
+                      <h3 className="pc-response-title">{t('pcResponseStepsTitle')}</h3>
+                      <ol className="pc-response-steps">
+                        {RESPONSE_STEP_KEYS.map((key, index) => (
+                          <li key={key}>
+                            <span>{index + 1}</span>
+                            <p>{t(key)}</p>
+                          </li>
+                        ))}
+                      </ol>
+                      <div className="pc-caregiver-actions">
+                        <button type="button" className="btn-primary" onClick={() => openArticle(FEATURE_ARTICLE_ID)}>
+                          {t('openLesson')} <ArrowRight size={15} />
+                        </button>
+                        <ReadAloudButton
+                          compact
+                          text={`${featureArticle?.title || t('pcFeaturedQuote')}. ${t('pcGuideDisclosureDesc')} ${RESPONSE_STEP_KEYS.map(key => t(key)).join(' ')}`}
+                        />
+                      </div>
+                      <div className="pc-caregiver-links">
+                        <button type="button" onClick={() => setShowQaModal(true)}>{t('askQuestion')}</button>
+                        <Link to="/get-help">{t('getHelp')} <ArrowRight size={14} /></Link>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
+              </section>
+
+              <section className="pc-practice-section" aria-labelledby="pc-practice-title">
+                <div className="pc-practice-copy">
+                  <span className="pc-section-kicker">{t('pcTagline')}</span>
+                  <h2 id="pc-practice-title">{t('pcPracticeTitle')}</h2>
+                  <p>{t('pcPracticeDesc')}</p>
+                  <ul className="pc-practice-phrases">
+                    {PRACTICE_PHRASE_KEYS.map(key => (
+                      <li key={key}><CheckCircle size={16} aria-hidden="true" /> <span>{t(key)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+                <figure className="pc-practice-photo">
+                  <img src="/images/pc-family-park.jpg" alt="" />
+                  <figcaption>{t('pcPracticeNote')}</figcaption>
+                </figure>
+              </section>
+
+              {moreArticles.length > 0 && (
+                <details className="pc-more-guides">
+                  <summary>{t('pcMoreGuides')}</summary>
+                  <div className="pc-more-guide-list">
+                    {moreArticles.map(article => (
+                      <button key={article.articleId} type="button" onClick={() => openArticle(article.articleId)}>
+                        <span>{article.title}</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              )}
+
+              <p className="pc-safety-note">
+                <CheckCircle size={17} aria-hidden="true" />
+                {t('pcChildSafeDisclaimer')}
+              </p>
+            </div>
+          </>
+        )}
+
+        {showQaModal && (
+          <div className="modal-overlay" onClick={() => setShowQaModal(false)}>
+            <div className="modal-box" role="dialog" aria-modal="true" aria-labelledby="pc-qa-title" onClick={e => e.stopPropagation()}>
+              <div className="modal-header">
+                <h2 id="pc-qa-title">{t('qaForParents')}</h2>
+                <button type="button" className="modal-close" aria-label={t('close')} onClick={() => setShowQaModal(false)}>
+                  <X size={18} />
+                </button>
+              </div>
+              <form onSubmit={handleQaSubmit}>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="pc-question">{t('yourQuestion')}</label>
+                  <textarea
+                    id="pc-question"
+                    rows={3}
+                    placeholder={t('qaPlaceholder')}
+                    value={qaInput}
+                    onChange={e => setQaInput(e.target.value)}
+                    required
+                  />
+                </div>
+                <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={qaLoading}>
+                  {qaLoading ? '…' : t('getGuidance')}
+                </button>
+              </form>
+              {qaError && <p className="pc-inline-error" role="alert">{t('pcQuestionError')}</p>}
+              {qaResponse && (
+                <div className="disclaimer-box pc-qa-response">
+                  <strong>{t('guidanceLabel')}</strong>
+                  <p>{qaResponse.answer}</p>
                 </div>
               )}
             </div>
           </div>
-
-          {/* Family Guide + Setting Boundaries (matching photo_9) */}
-          <div className="pc-two-col">
-            <div className="card pc-section-card">
-              <div className="section-header">
-                <div className="section-title">📖 {t('familyGuide')}</div>
-                <button type="button" className="btn-ghost" onClick={() => openArticle('pc_005')}>
-                  {t('viewAll')} <ArrowRight size={13} />
-                </button>
-              </div>
-              <p className="pc-section-desc">{t('pcFamilyDesc')}</p>
-              <div className="pc-family-guide">
-                <img src="/images/pc-father-kids.jpg" alt="Smiling father with children" />
-                <div className="pc-checklist">
-                  {[t('pcCheck1'), t('pcCheck2'), t('pcCheck3')].map(item => (
-                    <div key={item} className="pc-check-item">✅ {item}</div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div id="pc-sec-boundaries" className="card pc-section-card">
-              <div className="section-header">
-                <div className="section-title">🛡️ {t('settingBoundaries')}</div>
-                <button type="button" className="btn-ghost" onClick={() => openArticle('pc_001')}>
-                  {t('viewAll')} <ArrowRight size={13} />
-                </button>
-              </div>
-              <p className="pc-section-desc">{t('pcBoundariesDesc')}</p>
-              <div className="pc-boundary-list">
-                {[
-                  { label: t('physicalBoundaries'), id: 'pc_001' },
-                  { label: t('digitalBoundaries'), id: 'pc_002' },
-                  { label: t('emotionalBoundaries'), id: 'pc_003' },
-                ].map(b => (
-                  <button key={b.id} type="button" className="pc-boundary-item" onClick={() => openArticle(b.id)}>
-                    <span>✅ {b.label}</span>
-                    <ChevronRight size={15} color="var(--purple-600)" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Filtered Articles List */}
-          <div id="pc-sec-lessons" style={{ marginBottom: 20 }}>
-            <div className="section-header">
-              <div className="section-title">📖 {t('allArticles')}</div>
-            </div>
-            {loading ? <div className="spinner" /> : (
-              <div className="pc-articles-list">
-                {filteredArticles.map(article => (
-                  <button key={article.articleId} type="button" className="card pc-article-row" onClick={() => openArticle(article.articleId)}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span className={`badge ${article.audience === 'child' ? 'badge-pink' : 'badge-purple'}`}>
-                        {article.audience === 'child' ? t('forDaughters') : t('forParents')}
-                      </span>
-                      <span className="pc-article-row-title">{article.title}</span>
-                    </div>
-                    <ChevronRight size={16} color="var(--purple-600)" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Family Activities + Q&A + Need Support (matching photo_9) */}
-          <div id="pc-sec-activities" className="pc-three-col">
-            <div className="card pc-section-card">
-              <div className="section-title" style={{ fontSize: 16, marginBottom: 6 }}>📅 {t('familyActivities')}</div>
-              <p className="pc-section-desc">{t('pcActivitiesDesc')}</p>
-              <img
-                src="/images/pc-family-park.jpg"
-                alt="Family walking in park"
-                style={{ borderRadius: 'var(--radius-sm)', width: '100%', height: 110, objectFit: 'cover', marginTop: 'auto' }}
-              />
-            </div>
-
-            <div className="card pc-section-card">
-              <div className="section-title" style={{ fontSize: 16, marginBottom: 6 }}>❓ {t('qaForParents')}</div>
-              <p className="pc-section-desc">{t('pcQaDesc')}</p>
-              <button
-                type="button"
-                className="btn-primary"
-                style={{ marginTop: 'auto', width: '100%' }}
-                onClick={() => setShowQaModal(true)}
-              >
-                {t('askQuestion')} <ArrowRight size={14} />
-              </button>
-            </div>
-
-            <div className="card pc-section-card" style={{ background: 'linear-gradient(135deg, var(--purple-50), var(--pink-100))', textAlign: 'center' }}>
-              <div style={{ fontSize: 32, marginBottom: 6 }}>🎧</div>
-              <strong style={{ fontSize: 16, color: 'var(--purple-900)' }}>{t('needSupport')}</strong>
-              <p className="pc-section-desc">{t('pcSupportDesc')}</p>
-              <Link to="/get-help" className="btn-primary" style={{ marginTop: 'auto', width: '100%' }}>
-                {t('getHelp')} <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Q&A Modal */}
-      {showQaModal && (
-        <div className="modal-overlay" onClick={() => setShowQaModal(false)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>{t('qaForParents')}</h2>
-              <button className="modal-close" onClick={() => setShowQaModal(false)}><X size={18} /></button>
-            </div>
-            <form onSubmit={handleQaSubmit}>
-              <div className="form-group">
-                <label className="form-label">{t('yourQuestion')}</label>
-                <textarea
-                  rows={3}
-                  placeholder={t('qaPlaceholder')}
-                  value={qaInput}
-                  onChange={e => setQaInput(e.target.value)}
-                  required
-                />
-              </div>
-              <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={qaLoading}>
-                {qaLoading ? '…' : t('getGuidance')}
-              </button>
-            </form>
-            {qaResponse && (
-              <div className="disclaimer-box" style={{ marginTop: 16 }}>
-                <strong>{t('guidanceLabel')}</strong>
-                <p style={{ marginTop: 6 }}>{qaResponse.answer}</p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </PageLayout>
   );
 }

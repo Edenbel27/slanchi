@@ -4,10 +4,7 @@ import api from '../services/api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem('slanchi_user') || localStorage.getItem('herspace_user');
-    return stored ? JSON.parse(stored) : null;
-  });
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,18 +21,23 @@ export function AuthProvider({ children }) {
         })
         .finally(() => setLoading(false));
     } else {
+      localStorage.removeItem('slanchi_user');
+      localStorage.removeItem('herspace_user');
       setLoading(false);
     }
   }, []);
 
   async function register(email, password, displayName) {
-    await api.post('/auth/register', { email, password, displayName });
-    return login(email, password);
+    const normalizedEmail = email.trim().toLowerCase();
+    await api.post('/auth/register', { email: normalizedEmail, password, displayName });
+    return login(normalizedEmail, password);
   }
 
   async function login(email, password) {
-    const res = await api.post('/auth/login', { email, password });
+    const normalizedEmail = email.trim().toLowerCase();
+    const res = await api.post('/auth/login', { email: normalizedEmail, password });
     const { token, ...userData } = res.data.data;
+    userData.email = userData.email || normalizedEmail;
     localStorage.setItem('slanchi_token', token);
     localStorage.setItem('slanchi_user', JSON.stringify(userData));
     setUser(userData);

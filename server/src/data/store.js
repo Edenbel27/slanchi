@@ -1532,13 +1532,12 @@ const helpServices = [
 let reflections = [];
 let parentQuestions = [];
 let abuseReports = [];
-let contactMessages = [];
-let safetyPlans = {};
-let nextCommentId = 100;
-
 // Content reports log — SRS FR-3.5
 // Each entry: { reportId, type ('story'|'comment'), targetId, reportedBy, reason, createdAt }
 const contentReports = [];
+let contactMessages = [];
+let safetyPlans = {};
+let nextCommentId = 100;
 
 module.exports = {
   users,

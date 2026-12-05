@@ -20,7 +20,7 @@ export default function Register() {
     setError('');
     setLoading(true);
     try {
-      await register(form.email, form.password, form.displayName || undefined);
+      await register(form.email.trim(), form.password, form.displayName.trim() || undefined);
       navigate(redirect);
     } catch (err) {
       setError(err.response?.data?.error?.message || t('registerFailed'));
@@ -43,6 +43,7 @@ export default function Register() {
             <label className="form-label">{t('emailAddress')}</label>
             <input
               type="email"
+              autoComplete="email"
               placeholder={t('emailAddress')}
               value={form.email}
               onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
@@ -53,9 +54,11 @@ export default function Register() {
             <label className="form-label">{t('password')}</label>
             <input
               type="password"
+              autoComplete="new-password"
               placeholder={t('min8Chars')}
               value={form.password}
               onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
+              minLength={8}
               required
             />
           </div>
@@ -68,7 +71,7 @@ export default function Register() {
               onChange={e => setForm(f => ({ ...f, displayName: e.target.value }))}
             />
           </div>
-          {error && <div className="form-error auth-error">{error}</div>}
+          {error && <div className="form-error auth-error" role="alert">{error}</div>}
           <button type="submit" className="btn-primary auth-submit" disabled={loading}>
             {loading ? '…' : t('createAccount')}
           </button>

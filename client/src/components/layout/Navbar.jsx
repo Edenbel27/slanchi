@@ -18,6 +18,10 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isHome = location.pathname === '/';
   const isLearn = location.pathname === '/learn' || location.pathname.startsWith('/learn/');
+  const isRelationshipCheck = location.pathname === '/relationship-check';
+  const isParentChild = location.pathname.startsWith('/parent-child');
+  const isSafetyToolkit = location.pathname.startsWith('/safety-toolkit');
+  const isHomeStyleNav = isHome || isRelationshipCheck || isParentChild;
 
   const navItems = [
     { path: '/', label: t('home'), icon: <HomeIcon size={16} />, public: true },
@@ -53,7 +57,14 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={['navbar', isHome && 'navbar-home', isLearn && 'navbar-learn'].filter(Boolean).join(' ')}>
+      <nav className={[
+        'navbar',
+        isHomeStyleNav && 'navbar-home',
+        isLearn && 'navbar-learn',
+        isRelationshipCheck && 'navbar-relationship',
+        isParentChild && 'navbar-parent-child',
+        isSafetyToolkit && 'navbar-safety-toolkit',
+      ].filter(Boolean).join(' ')}>
         <div className="navbar-inner">
           <Link to="/" className="navbar-logo" onClick={() => setMobileMenuOpen(false)}>
             <img className="navbar-logo-image" src="/images/slanchi-logo.png" alt="Slanchi" />
@@ -64,9 +75,10 @@ export default function Navbar() {
               <button
                 key={item.path}
                 type="button"
-                className={`navbar-link ${isActive(item.path) ? 'active' : ''}`}
+                className={`navbar-link ${item.path === '/' ? 'navbar-link-home' : ''} ${isActive(item.path) ? 'active' : ''}`}
                 onClick={() => handleNavClick(item)}
               >
+                {item.path === '/' && item.icon}
                 {item.label}
               </button>
             ))}

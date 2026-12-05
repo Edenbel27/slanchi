@@ -54,7 +54,7 @@ router.post('/login', async (req, res) => {
   const token = jwt.sign({ userId: user.userId, email: user.email }, process.env.JWT_SECRET, { expiresIn: '24h' });
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   res.json({
-    data: { token, expiresAt, userId: user.userId, displayName: user.displayName },
+    data: { token, expiresAt, userId: user.userId, email: user.email, displayName: user.displayName },
     error: null,
   });
 });

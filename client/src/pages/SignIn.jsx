@@ -20,7 +20,7 @@ export default function SignIn() {
     setError('');
     setLoading(true);
     try {
-      await login(form.email, form.password);
+      await login(form.email.trim(), form.password);
       navigate(redirect);
     } catch (err) {
       setError(err.response?.data?.error?.message || t('signInFailed'));
@@ -43,6 +43,7 @@ export default function SignIn() {
             <label className="form-label">{t('emailAddress')}</label>
             <input
               type="email"
+              autoComplete="email"
               placeholder={t('emailAddress')}
               value={form.email}
               onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
@@ -53,13 +54,14 @@ export default function SignIn() {
             <label className="form-label">{t('password')}</label>
             <input
               type="password"
+              autoComplete="current-password"
               placeholder={t('password')}
               value={form.password}
               onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
               required
             />
           </div>
-          {error && <div className="form-error auth-error">{error}</div>}
+          {error && <div className="form-error auth-error" role="alert">{error}</div>}
           <button type="submit" className="btn-primary auth-submit" disabled={loading}>
             {loading ? '…' : t('signIn')}
           </button>

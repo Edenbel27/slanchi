@@ -3,7 +3,7 @@ const { reflectionQuestions, reflections, pickLang } = require('../data/store');
 const authMiddleware = require('../middleware/auth');
 
 const router = express.Router();
-router.use(authMiddleware.optionalAuth);
+router.use(authMiddleware);
 
 function getLang(req) {
   return req.query.lang || req.headers['accept-language']?.split(',')[0]?.slice(0, 2) || 'en';
@@ -63,10 +63,10 @@ const SUPPORT_STEPS = {
 };
 
 const DISCLAIMERS = {
-  en: 'This reflection is a private personal tool — not a diagnosis or definitive safety verdict (SRS NFR-2.1). Only you understand your situation. Your answers are never shared.',
-  am: 'ይህ ምርመራ የግል ማሰላሰያ መሳሪያ እንጂ የህክምና ምርመራ ወይም የመጨረሻ ውሳኔ አይደለም። ሁኔታሽን የምታውቂው አንቺ ብቻ ነሽ። መልሶችሽ ለማንም አይጋሩም።',
-  so: 'Qiimayntani waa qalab shakhsi ah — ma aha ogaansho caafimaad ama go’aan kama dambays ah. Adiga uun baa fahmaya xaaladdaada. Jawaabahaaga lama wadaago.',
-  om: 'Qormaatni kun meeshaa of-ilaaluu dhuunfaa ti malee murtoo dhumaa ykn qorannoo fayyaa miti. Haala kee kan hubatu si qofa. Deebiin kee eenyuttuu hin qoodamu.',
+  en: 'This is a personal reflection tool, not a diagnosis or a definitive safety verdict. Your responses are not posted publicly, and you decide what to do next.',
+  am: 'ይህ የግል ማሰላሰያ መሳሪያ እንጂ ምርመራ ወይም የመጨረሻ የደህንነት ውሳኔ አይደለም። መልሶችዎ በይፋ አይለጠፉም፤ ቀጣይ ምን እንደሚያደርጉ እርስዎ ይወስናሉ።',
+  so: 'Tani waa qalab feker shakhsi ah, mana aha ogaansho ama go’aan kama dambays ah oo badbaado. Jawaabahaaga si fagaare ah looma daabaco; adiga ayaa go’aansanaya waxa xiga.',
+  om: 'Kun meeshaa yaada dhuunfaa ti malee qorannoo ykn murtoo nageenyaa dhumaa miti. Deebiin kee ifatti hin maxxanfamu; tarkaanfii itti aanu kan murteessu si.',
 };
 
 // GET /relationship-check/questions

@@ -5,7 +5,7 @@ const authMiddleware = require('../middleware/auth');
 const { moderateStoryForPrototype, moderateCommentWithAI } = require('../services/aiService');
 
 const router = express.Router();
-router.use(authMiddleware.optionalAuth);
+router.use(authMiddleware);
 
 function getLang(req) {
   return req.query.lang || req.headers['accept-language']?.split(',')[0]?.slice(0, 2) || 'en';

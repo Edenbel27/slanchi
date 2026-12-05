@@ -1,0 +1,30 @@
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--ink-900);
+}
+
+.brand-logo-mark {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+
+.brand-logo-wordmark {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.brand-logo--auth .brand-logo-mark {
+  width: 26px;
+  height: 26px;
+}
+
+.brand-logo--auth .brand-logo-wordmark {
+  font-size: 24px;
+}

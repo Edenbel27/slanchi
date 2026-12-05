@@ -1,0 +1,195 @@
+/* Ethereal Aura Artwork — Pure CSS luminous gradients (no person photos) */
+
+.aura-figure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aura-figure-glow {
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(circle at 60% 35%, rgba(255, 214, 178, 0.55), transparent 46%),
+    radial-gradient(circle at 42% 65%, rgba(164, 198, 238, 0.58), transparent 52%),
+    radial-gradient(circle at 80% 75%, rgba(235, 189, 214, 0.45), transparent 48%);
+  filter: blur(28px);
+}
+
+.aura-figure-body {
+  position: absolute;
+  left: 50%;
+  bottom: -24%;
+  transform: translateX(-50%);
+  width: 62%;
+  max-width: 290px;
+  height: 76%;
+  border-radius: 48% 48% 12% 12% / 58% 58% 20% 20%;
+  background: linear-gradient(
+    180deg,
+    rgba(182, 196, 234, 0.92) 0%,
+    rgba(130, 168, 224, 0.94) 45%,
+    rgba(148, 134, 212, 0.96) 100%
+  );
+  filter: blur(14px);
+  opacity: 0.92;
+}
+
+.aura-figure-head {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  width: 30%;
+  max-width: 145px;
+  aspect-ratio: 0.86;
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(
+    circle at 62% 45%,
+    #fff4d9 0%,
+    #ffbd8c 32%,
+    #f69b98 60%,
+    #b7c0e8 92%
+  );
+  filter: blur(8px);
+  box-shadow: 0 0 46px rgba(255, 190, 140, 0.55);
+}
+
+.aura-figure-core {
+  position: absolute;
+  left: 52%;
+  top: 22%;
+  transform: translateX(-50%);
+  width: 16%;
+  max-width: 78px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 248, 225, 0.95) 0%, rgba(255, 180, 128, 0.7) 55%, transparent 100%);
+  filter: blur(6px);
+}
+
+.aura-figure--peach .aura-figure-body {
+  background: linear-gradient(
+    180deg,
+    rgba(198, 214, 228, 0.88) 0%,
+    rgba(148, 192, 214, 0.92) 48%,
+    rgba(184, 152, 206, 0.92) 100%
+  );
+}
+
+.aura-figure--peach .aura-figure-head {
+  background: radial-gradient(
+    circle at 48% 36%,
+    #fff1c8 0%,
+    #f9be8b 38%,
+    #df98a8 70%,
+    #a8c2d8 100%
+  );
+}
+
+.aura-figure--lilac .aura-figure-body {
+  background: linear-gradient(
+    180deg,
+    rgba(218, 190, 240, 0.9) 0%,
+    rgba(168, 182, 238, 0.94) 55%,
+    rgba(176, 156, 228, 0.96) 100%
+  );
+}
+
+.aura-figure--lilac .aura-figure-head {
+  background: radial-gradient(
+    circle at 45% 45%,
+    #ffd6e8 0%,
+    #ff98c8 38%,
+    #c6a4ee 76%,
+    #b6c8f2 100%
+  );
+}
+
+/* ── Horizontal Capsule Artwork ── */
+.aura-capsule {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aura-capsule-sheen {
+  position: absolute;
+  inset: -25%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), transparent 45%),
+              radial-gradient(circle at 75% 70%, rgba(255, 255, 255, 0.35), transparent 50%);
+  filter: blur(10px);
+}
+
+.aura-capsule--warm {
+  background: linear-gradient(125deg, #f3cab8 0%, #f1a88c 38%, #c9b7e2 74%, #6a7dc2 100%);
+}
+
+.aura-capsule--sage {
+  background: linear-gradient(125deg, #d7e2d5 0%, #98ad93 38%, #5e7459 72%, #d8e1d7 100%);
+}
+
+.aura-capsule--sky {
+  background: linear-gradient(125deg, #cbe0f5 0%, #8eb8ea 40%, #6d95db 68%, #d6e4f7 100%);
+}
+
+.aura-capsule--lavender {
+  background: linear-gradient(125deg, #e7ddf8 0%, #c8b6ee 42%, #e6c6dc 76%, #cfe0f5 100%);
+}
+
+.aura-capsule--rose {
+  background: linear-gradient(125deg, #f6dfd9 0%, #e7b5ba 44%, #c7b0dc 80%, #efe6f7 100%);
+}
+
+.aura-capsule--iridescent {
+  background: linear-gradient(118deg, #e7eef6 0%, #c7d9ec 24%, #d8e6d7 48%, #f1ded6 72%, #d4ccf0 100%);
+}
+
+/* ── Circular Luminous Orb Artwork ── */
+.aura-orb {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.aura-orb-sheen {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.65), transparent 46%),
+    radial-gradient(circle at 72% 74%, rgba(255, 224, 198, 0.45), transparent 50%);
+  filter: blur(8px);
+}
+
+.aura-orb--lavender {
+  background: conic-gradient(from 200deg at 50% 50%, #e9e2f8, #c4d7f2, #f1d4df, #d7e8de, #e9e2f8);
+}
+
+.aura-orb--rose-sage {
+  background: linear-gradient(135deg, #e7c2bd 0%, #cfa49e 42%, #8fa38b 78%, #cad7c8 100%);
+}
+
+.aura-orb--peach {
+  background: radial-gradient(circle at 35% 35%, #fbe3c8 0%, #f3b59b 46%, #cbb7e8 88%);
+}
+
+.aura-orb--sage {
+  background: radial-gradient(circle at 30% 30%, #e4ece2 0%, #a5bea1 52%, #7d9678 100%);
+}
+
+.aura-orb--sky {
+  background: radial-gradient(circle at 35% 30%, #eef5fc 0%, #b3d0f0 50%, #86aadf 100%);
+}
