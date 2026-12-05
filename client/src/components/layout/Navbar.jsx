@@ -54,28 +54,8 @@ export default function Navbar() {
     <>
       <nav className={`navbar ${isHome ? 'navbar-home' : ''}`}>
         <div className="navbar-inner">
-          {/* Slanchi Lotus Brand Logo */}
           <Link to="/" className="navbar-logo" onClick={() => setMobileMenuOpen(false)}>
-            <span className="logo-lotus" aria-hidden="true">
-              <svg width="30" height="26" viewBox="0 0 36 30" fill="none">
-                <path d="M18 3C14 9 14 17 18 23C22 17 22 9 18 3Z" fill="url(#lotusGrad1)" />
-                <path d="M18 23C11 19 8 12 10 6C15 9 17 16 18 23Z" fill="url(#lotusGrad2)" opacity="0.88" />
-                <path d="M18 23C25 19 28 12 26 6C21 9 19 16 18 23Z" fill="url(#lotusGrad2)" opacity="0.88" />
-                <path d="M18 24C9 23 4 18 3 12C9 13 14 18 18 24Z" fill="#F472B6" opacity="0.55" />
-                <path d="M18 24C27 23 32 18 33 12C27 13 22 18 18 24Z" fill="#F472B6" opacity="0.55" />
-                <defs>
-                  <linearGradient id="lotusGrad1" x1="18" y1="3" x2="18" y2="23" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#EC4899" />
-                    <stop offset="1" stopColor="#7C3AED" />
-                  </linearGradient>
-                  <linearGradient id="lotusGrad2" x1="10" y1="6" x2="26" y2="23" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#F472B6" />
-                    <stop offset="1" stopColor="#A78BFA" />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </span>
-            <span className="logo-brand">Slanchi</span>
+            <img className="navbar-logo-image" src="/images/slanchi-logo.png" alt="Slanchi" />
           </Link>
 
           <div className="navbar-links">
